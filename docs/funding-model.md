@@ -45,10 +45,11 @@ only once the game is past the dispute game finality delay (3.5 days); a second 
 pays it after the DelayedWETH delay (3.5 days). On both Finchain deployments the three are 302400
 s each (`manifests/onchain-mainnet-26443627.json`; `DelayedWETH.delay()` read again in
 `manifests/evidence/games-20261126T131704Z.json`), so the cycle is about 10.5 days plus the time
-the services take to act; mainnet's game 0 took 10.50 days from creation to payability. Until
-2026-11-28 this section named a 7-day DelayedWETH delay and no finality delay, and on that day a
-7-day cycle; the total of 10.5 days was right, the parts were not, and the 7-day figure is
-withdrawn.
+the services take to act; mainnet's game 0 took 10.50 days from creation to payability and was
+paid 36 s after that by host B's challenger
+(`manifests/evidence/games-20261129T082015Z.json`). Until 2026-11-28 this section named a 7-day
+DelayedWETH delay and no finality delay, and on that day a 7-day cycle; the total of 10.5 days was
+right, the parts were not, and the 7-day figure is withdrawn.
 
 Rolling occupancy = proposals per day x recovery days x initial bond. Examples at 0.08 ETH
 and 10.5 days recovery: hourly proposals -> 252 games x 0.08 = 20.16 ETH; 6-hourly -> 42 games

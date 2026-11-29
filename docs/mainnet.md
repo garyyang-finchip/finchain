@@ -91,8 +91,9 @@ first chain's files, volumes or ports. Status per step (2026-11-19):
    challenger, 108 s after its clock, the 0.08 ETH bond credited to the proposer
    (`manifests/evidence/games-20261122T174848Z.json`). Game 0 was closed on 2026-11-25 and the
    anchor left the placeholder; the first Type 8 game was created the same evening; the mainnet
-   withdrawal cycle was finalized on 2026-11-27 (the running acceptance below). Open on the
-   clocks: game 0's bond payout and the Type 8 game's resolution, both from 2026-11-29.
+   withdrawal cycle was finalized on 2026-11-27; on 2026-11-29 game 0's bond was paid back to the
+   proposer, 36 s after it became payable, and the first Type 8 game was resolved `DEFENDER_WINS`
+   by host B's challenger, 108 s after its clock (the running acceptance below).
 6. Remaining: the manifest `manifests/finchain-mainnet/<version>.json`, the registry entry, the
    handbook's mainnet section (the facts are in `docs/handbook.md` already), the FOGA 1.1.0
    release after stability.
@@ -121,19 +122,24 @@ withdrawal's finalize from 2026-11-26T19:16:59Z; game 0's payout 3.5 days after 
 DelayedWETH delay, from 2026-11-29T06:33:23Z); the Type 8 game's resolution 3.5 days after its
 creation (from 2026-11-29T07:13:11Z).
 
-Where the three checkpoints stand (2026-11-28):
+Where the three checkpoints stand (2026-11-29):
 
 | Checkpoint | State | Evidence |
 | --- | --- | --- |
 | (1) The anchor | Done 2026-11-25. Game 0 was closed between 18:32:28 and 19:15:46 UTC (`bondDistributionMode` 1, the DelayedWETH unlock of its 0.08 ETH at 18:33:23 UTC); the anchor root is game 0's root claim `0x69bd17da...856f` at L2 block 1489, no longer op-deployer's placeholder | `manifests/evidence/games-20261125T183228Z.json` (before: the placeholder), `games-20261125T191546Z.json` (after) |
-| (1) The bond | Open. The unlock plus `DelayedWETH.delay()` (302400 s) makes it payable from 2026-11-29T06:33:23Z; accepted on the paying transaction found and the proposer's L1 balance moved by the bond, net of the bonds of the games created in between | `make games CHAIN=mainnet EXTRA_TYPES=8` after that time |
-| (2) The first Type 8 game | Created, in progress. Game #8, type 8, `0x47636148...9965`, created by the proposer on 2026-11-25 at 19:13:11 UTC from the moved anchor (L2 block 1489) to L2 block 305053, with the 8454 kona prestate `0x03f1d952...ab685`; its clock ends 2026-11-29T07:13:11Z, after which host B's `cannon-kona` challenger is to resolve it. It settles nothing: type 1 stays the respected type | `games-20261125T191546Z.json`, `games-20261126T131704Z.json` |
+| (1) The bond | Done 2026-11-29. The unlock plus `DelayedWETH.delay()` (302400 s) made it payable from 06:33:23 UTC; host B's challenger (`0xc666...2dc7`) paid it with `claimCredit` in L1 transaction `0xa9e0be48...16e4` (block 26519145) at 06:33:59 UTC: 0.08 ETH paid, nothing left in DelayedWETH for the game, both credits 0. The proposer's L1 balance moved from 0.474109 ETH (L1 block 26499609) to 0.312336 ETH (block 26519663), by -0.161773 ETH: the bonds of the three games it created in between (#9 to #11, -0.24 ETH), game 0's bond back (+0.08 ETH) and 0.001773 ETH, the gas of those three proposals. 10 d 12 h 4 min from the game's creation to the payment | `games-20261126T131704Z.json` (before), `manifests/evidence/games-20261129T082015Z.json` (the payment, after) |
+| (2) The first Type 8 game | Done 2026-11-29. Game #8, type 8, `0x47636148...9965`, created by the proposer on 2026-11-25 at 19:13:11 UTC from the moved anchor (L2 block 1489) to L2 block 305053, with the 8454 kona prestate `0x03f1d952...ab685`; its clock ended at 07:13:11 UTC and host B's `cannon-kona` challenger resolved it `DEFENDER_WINS` in L1 transaction `0x670aafb0...cc0c` (block 26519350) at 07:14:59 UTC, 108 s later, its 0.08 ETH bond credited to its creator, the proposer (the game not closed yet). It settles nothing: type 1 stays the respected type | `games-20261125T191546Z.json`, `games-20261126T131704Z.json`, `games-20261129T082015Z.json` |
 | (3) The withdrawal | Done 2026-11-27. Finalized by the deployer key in L1 transaction `0x5e38e821...4823` (block 26508059) at 17:31:59 UTC, after the proof matured (2026-11-26T19:16:59Z) and game #1 had resolved `DEFENDER_WINS` (2026-11-23T06:31:59Z) and passed the 3.5-day finality delay; the portal paid 0.01 ETH to the target, whose L1 balance moved from 0.017680 to 0.027631 ETH - the 0.01 ETH less the 0.000048616662732744 ETH fee of the finalizing transaction, which the target itself sent (160,827 gas at 0.302291672 gwei). 199.16 h end to end: initiation to game 8.14 h, game to proof 0.77 h, proof to finalization 190.25 h, the 7-day proof maturity the binding clock | `manifests/evidence/withdrawal-20261119T102234Z.json` |
 
 Games 0 to 4 resolved `DEFENDER_WINS` 108, 72, 60, 120 and 84 s after their clocks. Games 3 and
 4 were resolved by host B's challenger (the resolving transactions are in
 `games-20261126T131704Z.json`); for games 0 to 2 the reader did not find the `Resolved` log near
-the resolution time and records them without the resolving transaction.
+the resolution time and records them without the resolving transaction. Games 5 to 7 resolved 132,
+120 and 72 s after their clocks, 6 and 7 by host B's challenger (`games-20261129T082015Z.json`,
+whose reader found no `Resolved` log near the time for games 0 to 5). Games 1 to 3 were closed on
+2026-11-26, 11-27 and 11-28, their bonds payable 3.5 days after each close (from 2026-11-30, 12-01
+and 12-02, 06:32 to 06:35 UTC); the anchor is game 3's root claim `0x91e2ef9c...8d01` at L2 block
+131125 since its close.
 
 The separate dry run with a throwaway chain name was dropped by the owner on 2026-11-19 as a
 self-imposed wait; what remains of it is the compose rendering check (`make lint` renders the
