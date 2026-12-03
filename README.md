@@ -69,7 +69,7 @@ The full procedure, with expected outputs and acceptance checks, is in
 | `chain/` | Chain parameters, op-deployer workdir (`chain/deployer/`), exported artifacts and acceptance records (`chain/out/`), pinned contract builds (`chain/contracts/erc8004/`, `chain/contracts/probe/`), the FOGA world configuration and address book for Finchain (`chain/world/`); a second chain lives in `chain/<name>/` and is selected with `CHAIN=<name>` (`docs/runbook.md` section 9) - `chain/mainnet/` is Finchain mainnet's record |
 | `keys/` | Key material (git-ignored) and the key policy |
 | `node-a/`, `node-b/` | Docker Compose stacks for the two hosts |
-| `profiles/` | Runtime profiles: `steady` (fast batches, one proposal every 6 hours; the default), `demo` (hourly proposals), `lowcost` (low L1 spend) and `mainnet` (steady batching, one proposal a day) |
+| `profiles/` | Runtime profiles: `steady` (fast batches, one proposal every 6 hours; the default), `demo` (hourly proposals), `lowcost` (low L1 spend) and `mainnet` (one batch an hour, one proposal a day, fees that follow the L1 market; `docs/runbook.md` section 10) |
 | `scripts/` | Preflight, key generation, intent rendering, deployment, export, verification, funding table |
 | `manifests/` | Reference-version manifest schema and template, the published manifests (`finchain-sepolia/`), the on-chain snapshot, the covenant World section, the acceptance evidence |
 | `registry/` | Draft `ethereum-lists/chains` entry |

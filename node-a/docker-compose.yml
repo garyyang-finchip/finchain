@@ -125,6 +125,11 @@ services:
     env_file:
       - path: ${SECRETS_DIR:-./secrets}/op-batcher.env
         required: false   # created by make secrets-*/install-bundle-b; preflight warns when missing
+      # optional operator settings as OP_BATCHER_* variables, one per line, e.g. the priority-fee floor
+      # OP_BATCHER_TXMGR_MIN_TIP_CAP that `make fee-tuning-a` writes from the profile (docs/runbook.md
+      # section 10); flags on the command line win
+      - path: ${SECRETS_DIR:-./secrets}/op-batcher-extra.env
+        required: false
     ports:
       - "${A_BIND_IP}:${A_BATCHER_RPC_PORT:-8548}:8548"   # batcher admin RPC (private)
     command:
@@ -138,7 +143,9 @@ services:
       - --safe-abort-nonce-too-low-count=3
       - --resubmission-timeout=30s
       - --max-channel-duration=${BATCHER_MAX_CHANNEL_DURATION}
-      - --batch-type=1
+      # 1: span batches. 0 (singular batches) is for the recovery after a sequencing window has expired,
+      # through `make batcher-a BATCH_TYPE=0`, and for nothing else (docs/runbook.md section 10.4)
+      - --batch-type=${BATCHER_BATCH_TYPE:-1}
       - --data-availability-type=calldata
       - --compression-algo=brotli
       - --rpc.addr=0.0.0.0
@@ -156,6 +163,9 @@ services:
     env_file:
       - path: ${SECRETS_DIR:-./secrets}/op-proposer.env
         required: false   # created by make secrets-*/install-bundle-b; preflight warns when missing
+      # optional operator settings as OP_PROPOSER_* variables, as for op-batcher above
+      - path: ${SECRETS_DIR:-./secrets}/op-proposer-extra.env
+        required: false
     ports:
       - "${A_BIND_IP}:${A_PROPOSER_RPC_PORT:-8560}:8560"   # proposer admin RPC (private)
     command:

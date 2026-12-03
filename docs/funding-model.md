@@ -23,7 +23,7 @@ midway, top the deployer up and re-run it: the tool resumes from `state.json`.
 
 | Role | Transactions | Notes |
 | --- | --- | --- |
-| batcher | one per channel on a quiet chain: 86400 / (12 s x `BATCHER_MAX_CHANNEL_DURATION`) per day | steady and demo (15 blocks): ~480/day; lowcost (300 blocks): ~24/day. Busy periods add transactions. |
+| batcher | one per channel on a quiet chain: 86400 / (12 s x (`BATCHER_MAX_CHANNEL_DURATION` - 5)) per day | steady and demo (15 blocks): ~720/day; lowcost and mainnet (300 blocks): ~24/day. Busy periods add transactions. |
 | proposer | 24 h / `PROPOSER_INTERVAL` game creations per day | steady and lowcost (6 h): 4/day; demo (1 h): 24/day |
 | challenger | resolve + claim per game, plus any counter-moves | permissioned games with no adversary: a few transactions per game |
 
@@ -33,6 +33,38 @@ creation deploys a clone proxy (new account 183,600 plus code and slots) and is 
 around 1M gas rather than the pre-Glamsterdam 600K; batcher calldata pays the EIP-7976
 floor cost (about 1.5x the previous floor). The placeholders are set on the high side until
 measured.
+
+Measured on mainnet, 2026-11-18 to 2026-11-30 (`docs/mainnet.md` section 5), and corrected
+here on 2026-12-03. Until then this section counted one batcher transaction per
+`BATCHER_MAX_CHANNEL_DURATION` L1 blocks, 480 a day at 15. The batcher counts a channel from
+the L1 origin of the last channel it submitted, which trails the L1 head by the sequencer's
+confirmation depth, so 15 blocks give a transaction every 10: about 8,890 in twelve days, 740
+a day, and about one every two minutes on Finchain Sepolia too. On a quiet chain a batcher
+transaction is 120 to 150 bytes of calldata and 25,400 to 26,200 gas, of which 21,000 is the
+transaction itself: the
+spend is the number of transactions, not the data. Its price was the base fee, 0.27 to 0.42
+gwei on 2026-11-30, plus a priority fee of 1 gwei - the least the OP Stack's transaction
+manager offers unless told otherwise, and three quarters of what was paid. That is 0.025 ETH
+a day and 9 ETH a year for a chain without a user. The proposer's game creation is about
+530,000 gas, 0.0006 to 0.0007 ETH a day at that price; the challenger used 0.0054 ETH in its
+first fourteen days.
+
+Three settings decide the batcher's spend, in this order (`docs/runbook.md` section 10):
+the channel duration (the number of transactions), the priority-fee floor (`make fee-tuning-*`),
+and the L1 base fee of the moment, which no setting controls and which moved between 0.3 and
+7 gwei within the first days of December 2026. With mainnet's profile of 2026-12-03 - 300
+blocks, a floor of 0.05 gwei - the estimate is 24 transactions of about 28,000 gas a day:
+0.0003 ETH a day at a base fee of 0.35 gwei, 0.0007 at 1 gwei, 0.0045 at 6.5 gwei. These are
+estimates until a week has been measured; `make status-a` prints the figure for the cadence
+that runs and the price of the moment, and how many days the balance lasts. `make
+funding-table` counts the transactions the same way since 2026-12-03 and takes the gas of one
+from `EST_BATCHER_GAS_PER_TX` in `.env.<chain>`, a placeholder until it is set to the
+measurement (28,000 covers a quiet chain).
+
+The batcher's ETH is spent. It is the one hot role whose balance does not come back, and the
+one whose emptiness stops the chain: without batches the safe head stands still, and after one
+sequencing window (3600 L1 blocks, 12 hours) every node derives the chain without the batcher
+(`docs/runbook.md` 10.4). It is funded in small amounts against the runway, not held as a float.
 
 ## 3. Bonds
 
@@ -66,16 +98,21 @@ bonds below are unaffected.
 #Mainnet (chain id 8454, since 2026-11-18): the respected type's initial bond is the standard
 0.08 ETH, the bond cycle about 10.5 days, the proposal cadence one a day
 (`profiles/mainnet.env`), so about 10.5 games and 0.84 ETH are in flight at steady state; the
-proposer's standing float is 1.2 ETH, the batcher's 0.3 ETH, the challenger's 0.1 ETH
-(`docs/mainnet.md`, decisions 2 and 7). A bond comes back only when someone calls
+proposer's standing float is 1.2 ETH and the challenger's 0.1 ETH (`docs/mainnet.md`,
+decisions 2 and 7). The batcher's 0.3 ETH, named beside them as a float until 2026-12-03, was
+a budget, and at the cadence of the time one of twelve days (section 2; decision 10). On
+2026-12-03 the proposer held 0.31 ETH with eleven games in flight, 0.88 ETH: the float as
+planned, in balance, each day one bond out and one back. A bond comes back only when someone calls
 `claimCredit(proposer)` on the resolved game after the delay; op-proposer never does, and
 op-challenger's bond claimer claims only for its own account unless told otherwise. On host B's
 mainnet stack the claimer is given the proposer as an additional claimant
 (`OP_CHALLENGER_ADDITIONAL_BOND_CLAIMANTS` in
 `node-b/secrets.mainnet/op-challenger-extra.env`), so the float revolves on its own; without it
 the bonds sit in DelayedWETH as credit until claimed by hand. The bond float is operating
-capital, not spend: what the chain consumes is gas (deployment 0.012 ETH; batcher, proposer and
-challenger together about 0.015-0.02 ETH a day at 1 gwei), and the float returns in full once
+capital, not spend: what the chain consumes is gas (deployment 0.012 ETH; the three services
+0.026 ETH a day as measured until 2026-11-30, nearly all of it the batcher, against the
+0.015-0.02 this line gave before; section 2 has the measurement and the estimate after the
+revision), and the float returns in full once
 the chain stops proposing and its last game has resolved and matured.
 
 ### 3b. Full dispute path

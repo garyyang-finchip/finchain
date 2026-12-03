@@ -64,7 +64,11 @@ awk -v gwei="$gwei" -v src="$src" -v profile="$PROFILE" \
 BEGIN {
   price = gwei * 1e9;                           # wei per gas
   eth = 1e18;
-  batcher_tx_day = 86400 / (12 * channel_blocks);   # quiet chain: one tx per channel
+  # quiet chain: one tx per channel. The batcher counts a channel from the L1 origin of the last channel it
+  # submitted, which trails the L1 head by the sequencer confirmation depth: measured on both chains, 15 blocks
+  # gave one transaction every 10 (docs/funding-model.md section 2)
+  channel_eff = channel_blocks - 5; if (channel_eff < 1) channel_eff = 1;
+  batcher_tx_day = 86400 / (12 * channel_eff);
   proposals_day  = 86400 / proposal_s;
   deploy_eth     = deploy_gas * price / eth;
   batcher_eth    = batcher_tx_day * batcher_gas * price / eth;

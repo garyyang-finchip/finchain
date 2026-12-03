@@ -33,6 +33,7 @@ COMPOSE_B   := $(COMPOSE_ENV) docker compose -p $(STACK)-b -f $(ROOT)/node-b/doc
 .PHONY: help init-env preflight-a preflight-b op-deployer keys secrets-a secrets-b bundle-b install-bundle-b \
         chain-id-check l1-probe intent funding-table deploy-l1 deploy-l1-calldata export verify-onchain lock fund-roles \
         up-a down-a restart-a logs-a up-b down-b restart-b logs-b status-a status-b peers-a peers-b \
+        batcher-a batcher-stop-a proposer-a fee-tuning-a fee-tuning-b recover-mode-a \
         compare rebuild-b deposit set-init-bond deploy-8004 build-8004 l2-send verify-world \
         evm-acceptance verify-evm foga-isolation world-manifest fee-lines withdraw games k4-readiness k4-create-game kona-configs kona-check prestate kona-host run-trace l1-header devnet lint
 
@@ -97,6 +98,26 @@ down-a: ## Stop host A stack (data kept)
 	@$(COMPOSE_A) down
 restart-a: ## Recreate host A containers with current env (e.g. after editing P2P_STATIC_PEERS)
 	@$(COMPOSE_A) up -d --force-recreate
+# The targets below recreate one service or change the sequencer's mode. On a second chain they refuse to run
+# with the Makefile's default profile: `make batcher-a CHAIN=mainnet` without PROFILE=mainnet would start the
+# batcher with the steady profile's 15-block channels, thirty times the L1 spend (docs/runbook.md section 10).
+need-profile = $(if $(filter sepolia,$(CHAIN)),,$(if $(filter command environment,$(firstword $(origin PROFILE))),,$(error CHAIN=$(CHAIN): give PROFILE=<name> with this target; the default, $(PROFILE), is Finchain Sepolia's)))
+batcher-a: ## Recreate host A's op-batcher alone with PROFILE and its -extra.env; every other service keeps running (BATCH_TYPE=0: singular batches, only for the recovery of docs/runbook.md 10.4)
+	@: $(call need-profile)
+	@BATCHER_BATCH_TYPE=$(if $(BATCH_TYPE),$(BATCH_TYPE),1) $(COMPOSE_A) up -d --force-recreate --no-deps op-batcher
+batcher-stop-a: ## Stop host A's op-batcher alone: no batch is sent and nothing is spent until make batcher-a starts it again (the safe head waits; mind the sequencing window)
+	@$(COMPOSE_A) stop op-batcher
+proposer-a: ## Recreate host A's op-proposer alone with PROFILE and its -extra.env; every other service keeps running
+	@: $(call need-profile)
+	@$(COMPOSE_A) up -d --force-recreate --no-deps op-proposer
+fee-tuning-a: ## Write PROFILE's priority-fee floors into host A's op-batcher-extra.env and op-proposer-extra.env (nothing is restarted)
+	@: $(call need-profile)
+	@PROFILE=$(PROFILE) bash $(ROOT)/scripts/fee-tuning.sh a
+fee-tuning-b: ## Write PROFILE's priority-fee floor into host B's op-challenger-extra.env (nothing is restarted)
+	@: $(call need-profile)
+	@PROFILE=$(PROFILE) bash $(ROOT)/scripts/fee-tuning.sh b
+recover-mode-a: ## Sequencer recover mode on host A after an expired sequencing window: ON=true|false (docs/runbook.md 10.4; asks for confirmation)
+	@bash $(ROOT)/scripts/recover-mode.sh $(if $(filter true,$(ON)),on,$(if $(filter false,$(ON)),off,$(error ON=true or ON=false)))
 logs-a: ## Follow host A logs (SVC=op-node optional)
 	@$(COMPOSE_A) logs -f --tail=200 $(SVC)
 

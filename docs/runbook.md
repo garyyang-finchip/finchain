@@ -171,8 +171,9 @@ profile and its expected `safe` delay in the public documentation and in accepta
   then `make restart-*`. Record the new digests with `make lock`.
 - Stopping the sequencer stops block production; B keeps serving the last derived state.
   op-conductor HA is out of scope for v0.1.
-- Balances: `make status-a` prints the hot-role balances; top up before they reach the
-  daily consumption shown by the funding table.
+- Balances: `make status-a` prints the hot-role balances on L1 and, for the batcher, the
+  cadence that runs, the L1 price of the moment and how many days the balance lasts, with a
+  warning under 0.01 ETH or 14 days. The batcher is the role to watch: section 10.
 - L1 endpoint failure on a host (seen on B on 2026-11-13: the provider's monthly quota ran
   out and every L1 call answered `429 Monthly capacity limit exceeded`): `make status-*`
   shows the unsafe head current (blocks keep arriving over p2p) while `safe`, `finalized`
@@ -220,3 +221,134 @@ refuses to run while `.env.<name>` still has `CHAIN_ID=85422` or `CHAIN_SLUG=fin
 (`scripts/common.sh`); `docs/mainnet.md` section 3 lists the isolation rules the second
 stack is checked against before it starts.
 
+## 10. Batch cost, the batcher's balance and the sequencing window
+
+### 10.1 What decides the cost
+
+One batcher runs per chain, beside the sequencer on host A. It is the chain's running cost on
+L1; a node that joins the chain reads L1 and sends nothing to it, so the cost does not grow
+with the number of nodes. On a quiet chain a batch is one transaction of about 26,000 gas, of
+which 21,000 is the transaction itself, so the spend is the number of transactions times the
+L1 price (`docs/funding-model.md` section 2).
+
+| Setting | Where | Effect |
+| --- | --- | --- |
+| `BATCHER_MAX_CHANNEL_DURATION`, in L1 blocks | the profile | one transaction every (duration - 5) L1 blocks: 15 gives about 720 a day, 300 about 24 |
+| the priority-fee floor, in gwei | the profile's `*_MIN_TIP_CAP_GWEI`, written by `make fee-tuning-a` and `-b` | the service pays the larger of the floor and what the L1 endpoint suggests; without the setting the floor is 1 gwei |
+| the L1 base fee | nobody's | it moves by an order of magnitude within days; `make status-a` prints it |
+
+The duration is also how far the safe head trails the unsafe head, and `finalized` follows
+about 13 minutes after `safe`. Two limits bound it. The sequencer stops building when the
+unsafe head is 3600 L2 blocks, two hours, ahead of the safe head
+(`--sequencer.max-safe-lag` in `node-a/docker-compose.yml`), so the duration stays well under
+600 L1 blocks unless that flag is raised, which recreates op-node. And a batch must land
+within the sequencing window, 3600 L1 blocks or 12 hours (`seq_window_size` in
+`rollup.json`), fixed for the chain's life. Upstream's guidance for a low-throughput chain is
+between one and six hours, 1500 blocks for the least cost.
+
+Mainnet runs `profiles/mainnet.env`: 300 blocks and a floor of 0.05 gwei for the three
+services (`docs/mainnet.md`, decision 10). Finchain Sepolia keeps `steady`; its ETH is a
+faucet's, and none of what follows changes a service of its stack.
+
+### 10.2 Applying a change of cadence or fees
+
+Each command recreates one service; the sequencer, its execution client and the other chain's
+stack keep running. On a second chain every one of these targets wants `PROFILE` given and
+stops without it: the Makefile's default is Finchain Sepolia's profile, whose batcher sends
+thirty times as often. `make restart-a` is not for this: it recreates the sequencer as well.
+
+Host A:
+
+```
+git pull --ff-only
+make fee-tuning-a CHAIN=mainnet PROFILE=mainnet
+make proposer-a CHAIN=mainnet PROFILE=mainnet
+make batcher-a CHAIN=mainnet PROFILE=mainnet
+make status-a CHAIN=mainnet PROFILE=mainnet
+```
+
+Host B:
+
+```
+git pull --ff-only
+make fee-tuning-b CHAIN=mainnet PROFILE=mainnet
+make restart-b CHAIN=mainnet PROFILE=mainnet SVC=op-challenger
+```
+
+`fee-tuning` writes `OP_<SERVICE>_TXMGR_MIN_TIP_CAP` into the service's `-extra.env` file in
+the chain's secrets directory, keeps every other line of it, and restarts nothing; the files
+hold no key. op-proposer counts its interval from the latest game, so recreating it creates no
+game. The status of host A then names what runs: the channel duration, the batch type, the
+floor, the spend a day at the price of the moment and the days the balance lasts.
+
+When the safe head is at the edge of the sequencing window, `make batcher-a` is not run by
+itself: section 10.4 has the order.
+
+### 10.3 The batcher's balance
+
+The batcher's ETH is spent, and an empty batcher stops the chain in two stages. First the
+safe head stands still while the unsafe head runs on, until the sequencer stops at its max
+safe lag. Then, one sequencing window after the last batch, every node derives the chain
+without the batcher: blocks that hold deposits only, twelve hours behind the clock, and what
+the sequencer had built since the last batch is not part of the chain.
+
+`make status-a` prints the line to read: `sequencing window: ... margin N`. With batches
+landing the margin stays between the window minus the channel duration and the window, about
+3300 to 3600.
+
+| Margin | Meaning | Do |
+| --- | --- | --- |
+| above 600 | batches land | nothing; top the batcher up when the runway warning shows |
+| 100 to 600 | no batch for hours | fund the batcher now (`make fund-roles CHAIN=<name> ROLES="batcher=<eth>"`, or from the owner's wallet); it resumes by itself and the margin recovers within minutes |
+| under 100 | the window has expired or is about to | section 10.4, in its order; the batcher is not funded first |
+
+To stop spending at once, whatever the reason: `make batcher-stop-a CHAIN=<name> PROFILE=<name>`.
+Nothing is sent until `make batcher-a` starts it again; the margin above keeps falling
+meanwhile, 5 L1 blocks a minute.
+
+### 10.4 After a sequencing window has expired
+
+The state, as `make status-a` and `make status-b` show it: a margin near zero or below, the
+latest block twelve hours old, on host B the unsafe head equal to the safe head.
+
+Funding the batcher as it stands does not help and costs. Its next span batch starts at the
+block after the safe head, whose L1 origin sits at the edge of the window; by the time the
+batch is on L1 that origin is past the window, and a span batch whose first block is too late
+is dropped whole (`op-node/rollup/derive/batches.go` of the pinned release: "batch was
+included too late, sequence window expired"). The batcher then starts again from the new safe
+head, with the same result: a transaction each time, and no progress.
+
+The upstream procedure is the "Sequencer Window Expiry" section of op-node's README at the
+release pinned in `versions.lock`: put the sequencer in recover mode, in which it leaves its
+transaction pool aside and builds the blocks a verifier derives by itself; give the batcher
+singular batches, which are judged one by one, so that the ones that are too late are skipped
+and the rest count; and switch recover mode off when the safe head's L1 origin is near the L1
+head again. Steps 2, 3 and 7 below are that procedure. Step 6 is this repository's: once the
+safe head is off the edge, span batches are valid again and carry two hours of empty blocks
+in about 26,000 gas. A singular batch carries its block's parent hash, which does not
+compress: by estimate 47 bytes a block, so 120 kB and 4.8 million gas for 85 minutes of chain.
+Staying with singular batches to the end is upstream's way and works; by the same estimate it
+costs about 40 million gas instead of 5 to 10. None of these figures has been measured on a
+Finchain chain.
+
+The first batch of the recovery is the large one, so the moment matters: at a base fee of
+0.4 gwei it is about 0.002 ETH, at 6.5 gwei 0.03. The batcher is given a small amount, which
+also bounds what a mistake can cost.
+
+| Step | On | Command | Expect | Stop when |
+| --- | --- | --- | --- | --- |
+| 0 | A, B | `make status-a`, `make status-b` (with `CHAIN` and `PROFILE`), twice, a minute apart | the state above on both; the safe heads advance about 30 blocks a minute, the same on A and B; the L1 base fee printed by A at or under 1 gwei | a safe head that does not move, or A and B a long way apart: read `make logs-a SVC=op-node` first. A base fee above 1 gwei: wait for a cheaper hour |
+| 1 | A, B | section 10.2 without its `make batcher-a` line | the proposer and the challenger recreated with the floor; the batcher's file written | - |
+| 2 | A | `make batcher-a CHAIN=<name> PROFILE=<name> BATCH_TYPE=0` | the status names batch type 0 and the profile's duration; the batcher has no funds and sends nothing | the batcher holds more than dust: `make batcher-stop-a` first, then this step |
+| 3 | A | `make recover-mode-a CHAIN=<name> ON=true` | the unsafe head runs ahead of the safe head, to a gap of about 3600 | an RPC error: nothing was changed; the admin API is on op-node's private port |
+| 4 | A | `make fund-roles CHAIN=<name> ROLES="batcher=0.02"`, or the same amount from the owner's wallet | within minutes batcher transactions of up to 120 kB at the batch inbox | - |
+| 5 | A | `make status-a` every minute | the safe head jumps by about 2,500 blocks a transaction; the margin grows from zero | ten minutes without a change while the batcher's balance falls: `make batcher-stop-a`, and read `make logs-a SVC=op-batcher` and `SVC=op-node` |
+| 6 | A | at a margin of 300 or more: `make batcher-a CHAIN=<name> PROFILE=<name>` | batch type 1; small transactions one after another, the safe head two hours further with each, until the latest block is seconds old | the margin not growing for ten minutes: back to step 2's command and stay with singular batches until step 7 |
+| 7 | A | when the latest block is seconds old and the margin above 3000: `make recover-mode-a CHAIN=<name> ON=false` | the sequencer takes transactions again; a batch about every hour | - |
+| 8 | A, B | `make status-a`, `make status-b`, `make compare` at `safe` | B's unsafe head with A's, the same block at `safe`, the public RPC's latest block seconds old | - |
+
+While the recovery runs the status prints its warnings about the unsafe-safe gap and the age
+of the latest block; they describe the state being repaired. Recover mode lives in the
+running op-node and a restart of op-node switches it off; nothing in the steps restarts
+op-node or the execution client. Transactions that users sent between the last batch and the
+recovery were never part of the chain and are sent again.
