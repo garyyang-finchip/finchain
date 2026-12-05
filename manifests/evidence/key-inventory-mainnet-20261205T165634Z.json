@@ -1,0 +1,169 @@
+{
+  "schema": "finchain.key-inventory-reading/1",
+  "chain": "mainnet",
+  "chainId": 8454,
+  "environment": "mainnet",
+  "takenAt": "20261205T165634Z",
+  "l1": {
+    "block": 26565238,
+    "endpoint": "https://ethereum-rpc.publicnode.com"
+  },
+  "l2": {
+    "block": 732924,
+    "endpoint": "https://rpc.mainnet.finchain.one"
+  },
+  "inventory": {
+    "file": "manifests/key-inventory.json",
+    "sha256": "111ae18b21f68fd58e79c00d4c8480f509b49ea863ddfcb181702235fba436e0"
+  },
+  "intent": {
+    "sha256": "2a608bdf5f7e0998fefecaf175753ed802807582a962da142cdb7d8bead61b96"
+  },
+  "reads": [
+    {
+      "key": "owner",
+      "layer": "l1",
+      "read": "OpChainProxyAdmin.owner()",
+      "contract": "0x2378053af866196b0857f403194a7d5a18a752c8",
+      "value": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "recorded": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "status": "MATCH"
+    },
+    {
+      "key": "owner",
+      "layer": "l1",
+      "read": "SystemConfigProxy.owner()",
+      "contract": "0xf0961551c451a6c9b7037223f50b213e012d195f",
+      "value": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "recorded": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "status": "MATCH"
+    },
+    {
+      "key": "owner",
+      "layer": "l1",
+      "read": "DisputeGameFactoryProxy.owner()",
+      "contract": "0x4aa400aa71f9658dc010dcc9cd7229bd4467536e",
+      "value": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "recorded": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "status": "MATCH"
+    },
+    {
+      "key": "owner",
+      "layer": "l2",
+      "read": "0x4200000000000000000000000000000000000018.owner()",
+      "contract": "0x4200000000000000000000000000000000000018",
+      "value": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "recorded": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "status": "MATCH"
+    },
+    {
+      "key": "proposer",
+      "layer": "l1",
+      "read": "DisputeGameFactoryProxy.gameArgs(1).proposer",
+      "contract": "0x4aa400aa71f9658dc010dcc9cd7229bd4467536e",
+      "value": "0x7c2b388303cebae84ad3448057e074f2b2a65bbb",
+      "recorded": "0x7c2b388303cEBAE84aD3448057e074f2b2A65bbB",
+      "status": "MATCH"
+    },
+    {
+      "key": "challenger",
+      "layer": "l1",
+      "read": "DisputeGameFactoryProxy.gameArgs(1).challenger",
+      "contract": "0x4aa400aa71f9658dc010dcc9cd7229bd4467536e",
+      "value": "0xc666b76daa39016bf4eeaa213deb58e612a92dc7",
+      "recorded": "0xc666b76dAa39016bf4eeAa213deB58E612a92Dc7",
+      "status": "MATCH"
+    },
+    {
+      "key": "batcher",
+      "layer": "l1",
+      "read": "SystemConfigProxy.batcherHash()",
+      "contract": "0xf0961551c451a6c9b7037223f50b213e012d195f",
+      "value": "0xaebc426e48370992437956c3efba4a8572397968",
+      "recorded": "0xaEBc426e48370992437956C3EFbA4A8572397968",
+      "status": "MATCH"
+    },
+    {
+      "key": "unsafe-block-signer",
+      "layer": "l1",
+      "read": "SystemConfigProxy.unsafeBlockSigner()",
+      "contract": "0xf0961551c451a6c9b7037223f50b213e012d195f",
+      "value": "0x4Ba4b8d96d4d2b27e8b76079Aa83bB992230E38D",
+      "recorded": "0x4Ba4b8d96d4d2b27e8b76079Aa83bB992230E38D",
+      "status": "MATCH"
+    },
+    {
+      "key": "pouw-steward-ffad3a00",
+      "layer": "l2",
+      "read": "0xfFad3a00EA6848A297699334894BCD381be3a2c0.steward()",
+      "contract": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+      "value": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "recorded": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+      "status": "MATCH"
+    },
+    {
+      "key": "superchain-guardian",
+      "layer": "l1",
+      "read": "SuperchainConfig.guardian()",
+      "contract": "0x95703e0982140d16f8eba6d158fccede42f04a4c",
+      "value": "0x09f7150D8c019BeF34450d6920f6B3608ceFdAf2",
+      "recorded": "0x09f7150D8c019BeF34450d6920f6B3608ceFdAf2",
+      "status": "MATCH"
+    },
+    {
+      "key": "superchain-guardian",
+      "layer": "l1",
+      "read": "OptimismPortalProxy.guardian()",
+      "contract": "0x54ee6b884b1f7b0ef2ae3bb4805ab3dc6667aabb",
+      "value": "0x09f7150D8c019BeF34450d6920f6B3608ceFdAf2",
+      "recorded": "0x09f7150D8c019BeF34450d6920f6B3608ceFdAf2",
+      "status": "MATCH"
+    }
+  ],
+  "intentCoverage": [
+    {
+      "intentRole": "l1ProxyAdminOwner",
+      "holder": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "key": "owner",
+      "status": "COVERED"
+    },
+    {
+      "intentRole": "l2ProxyAdminOwner",
+      "holder": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "key": "owner",
+      "status": "COVERED"
+    },
+    {
+      "intentRole": "systemConfigOwner",
+      "holder": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "key": "owner",
+      "status": "COVERED"
+    },
+    {
+      "intentRole": "unsafeBlockSigner",
+      "holder": "0x4Ba4b8d96d4d2b27e8b76079Aa83bB992230E38D",
+      "key": "unsafe-block-signer",
+      "status": "COVERED"
+    },
+    {
+      "intentRole": "batcher",
+      "holder": "0xaEBc426e48370992437956C3EFbA4A8572397968",
+      "key": "batcher",
+      "status": "COVERED"
+    },
+    {
+      "intentRole": "proposer",
+      "holder": "0x7c2b388303cEBAE84aD3448057e074f2b2A65bbB",
+      "key": "proposer",
+      "status": "COVERED"
+    },
+    {
+      "intentRole": "challenger",
+      "holder": "0xc666b76dAa39016bf4eeAa213deB58E612a92Dc7",
+      "key": "challenger",
+      "status": "COVERED"
+    }
+  ],
+  "differences": 0,
+  "ok": true
+}

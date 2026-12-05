@@ -1,0 +1,91 @@
+# A Finchain verifier node: op-reth (execution) and op-node (derivation from L1, gossip of the
+# sequencer's blocks). Started by node/join.sh, which writes every variable below (node/README.md).
+# The same images and flags as host B's verifier services (node-b/docker-compose.yml), without the
+# challenger, which is a role of the chain, and without Caddy.
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
+services:
+  op-reth:
+    image: ${OP_RETH_IMAGE}
+    restart: unless-stopped
+    stop_grace_period: 3m
+    logging: *default-logging
+    volumes:
+      - reth-data:/data
+      - ${NODE_DIR}/chain:/chain:ro
+      - ${NODE_DIR}/secrets:/secrets:ro
+    ports:
+      - "${NODE_BIND_IP:-127.0.0.1}:${NODE_RPC_PORT}:8545"   # JSON-RPC of this node, local by default
+      - "${NODE_BIND_IP:-127.0.0.1}:${NODE_WS_PORT}:8546"
+    command:
+      - node
+      - --chain=/chain/genesis.json
+      - --datadir=/data
+      - --http
+      - --http.addr=0.0.0.0
+      - --http.port=8545
+      - --http.api=eth,net,web3
+      - --ws
+      - --ws.addr=0.0.0.0
+      - --ws.port=8546
+      - --ws.api=eth,net,web3
+      - --authrpc.addr=0.0.0.0
+      - --authrpc.port=8551
+      - --authrpc.jwtsecret=/secrets/jwt.txt
+      - --rollup.sequencer-http=${SEQUENCER_HTTP}   # transactions sent here go on to the chain's sequencer
+      - --rollup.disable-tx-pool-gossip
+      - --disable-discovery
+      - --log.stdout.format=json
+
+  op-node:
+    image: ${OP_NODE_IMAGE}
+    restart: unless-stopped
+    stop_grace_period: 1m
+    logging: *default-logging
+    depends_on:
+      - op-reth
+    environment:
+      OP_NODE_P2P_STATIC: ${P2P_STATIC_PEERS:-}
+    volumes:
+      - op-node-data:/data
+      - ${NODE_DIR}/chain:/chain:ro
+      - ${NODE_DIR}/secrets:/secrets:ro
+    ports:
+      - "${NODE_P2P_PORT}:9222/tcp"   # gossip; this node dials its peers, nobody needs to reach it
+      - "${NODE_P2P_PORT}:9222/udp"
+      - "${NODE_BIND_IP:-127.0.0.1}:${NODE_OPNODE_PORT}:8547"   # op-node RPC (sync status, peers), local by default
+    command:
+      - op-node
+      - --l1=${L1_RPC_URL}
+      - --l1.rpckind=${L1_RPC_KIND:-standard}
+      - --l1.trustrpc=${L1_TRUST_RPC:-true}
+      - --l1.beacon=${L1_BEACON_URL}
+      - --l2=http://op-reth:8551
+      - --l2.jwt-secret=/secrets/jwt.txt
+      - --l2.enginekind=reth
+      - --rollup.config=/chain/rollup.json
+      - --safedb.path=/data/safedb
+      - --verifier.l1-confs=4
+      - --p2p.listen.ip=0.0.0.0
+      - --p2p.listen.tcp=9222
+      - --p2p.listen.udp=9222
+      - --p2p.advertise.ip=${P2P_ADVERTISE_IP:-127.0.0.1}
+      - --p2p.advertise.tcp=${NODE_P2P_PORT}
+      - --p2p.advertise.udp=${NODE_P2P_PORT}
+      - --p2p.priv.path=/secrets/p2p-node-key.txt
+      - --p2p.peerstore.path=/data/peerstore
+      - --p2p.discovery.path=/data/discovery
+      - --p2p.no-discovery=true
+      - --rpc.addr=0.0.0.0
+      - --rpc.port=8547
+      - --log.level=info
+      - --log.format=json
+
+volumes:
+  reth-data:
+  op-node-data:

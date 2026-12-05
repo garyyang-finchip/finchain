@@ -216,6 +216,8 @@ lint: ## Static checks: shellcheck, compose config, JSON/YAML validity
 	@cd $(ROOT)/node-b && docker compose $(ENV_COMMON) --env-file .env.example config -q
 	@cd $(ROOT)/node-b && docker compose -f docker-compose.yml -f docker-compose.kona.yml $(ENV_COMMON) --env-file .env.example config -q
 	@cd $(ROOT)/node-b && B_RETH_P2P_BIND_IP=127.0.0.1 docker compose -f docker-compose.yml -f docker-compose.reth-p2p.yml $(ENV_COMMON) --env-file .env.example config -q
+	@shellcheck -s bash $(ROOT)/node/join.sh
+	@cd $(ROOT)/node && NODE_DIR=/tmp NODE_RPC_PORT=1 NODE_WS_PORT=2 NODE_OPNODE_PORT=3 NODE_P2P_PORT=4 SEQUENCER_HTTP=x L1_RPC_URL=x L1_BEACON_URL=x docker compose --env-file $(ROOT)/versions.lock config -q
 	@cd $(ROOT)/drill/devnet && docker compose --env-file $(ROOT)/versions.lock --env-file devnet.env config -q
 	@for f in $(ROOT)/manifests/*.json $(ROOT)/registry/*.json; do jq empty $$f || exit 1; done
 	@echo "lint passed"

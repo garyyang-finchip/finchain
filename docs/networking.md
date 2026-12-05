@@ -128,8 +128,11 @@ manifests). If an image lacks one:
 - Grant Docker enough memory (8 GiB or more) and disk in its settings.
 - Time synchronisation is on by default; verify in System Settings if blocks drift.
 
-## Third-party verifiers (after M2)
+## Further verifiers
 
-Publish B's p2p multiaddr and ENR as the bootnode, together with `genesis.json`,
-`rollup.json` and the L1 contract addresses. A third party follows `node-b/` with its own
-L1 provider and no sequencer forwarding.
+A third node, or anyone's, runs `node/join.sh` (`node/README.md`): op-reth and op-node from the
+pinned images, the chain files of this repository, its own identity, and either the free public
+Ethereum endpoints or its own. On the private network it names the operator hosts in
+`PEER_HOSTS` and follows the sequencer's blocks by gossip; elsewhere it follows Ethereum alone.
+A machine joins the private network only when the operator controls it: op-node's RPC on hosts A
+and B, admin methods included, is reachable there.

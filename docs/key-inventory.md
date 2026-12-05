@@ -31,10 +31,15 @@ and 2 on a difference.
 | 0 | guardian of the shared SuperchainConfig, not Finchain's | `0x09f7150D8c019BeF34450d6920f6B3608ceFdAf2` | `0x7a50f00e8D05b95F98fE38d8BeE366a7324dCf7E` | OP Stack governance |
 
 `make keys` writes every role key of a chain to `keys/<chain>/` on host A (`keys/README.md`), and
-`make secrets-a` and the host B bundle copy them into the services' files. Each hot key of the
-table therefore also has a copy in `keys/<chain>/` on host A, the challenger's included, unless it
-was deleted after the bundle was moved. Which copies are still there is a fact of the host, not of
-the records: `ls keys/mainnet/ keys/` on host A shows it by file name, without opening a file.
+`make secrets-a` and the host B bundle copy them into the services' files. On 2026-12-06 the file
+names on host A (`ls keys/mainnet/ keys/`, no file opened) showed, for each chain: `batcher.json`,
+`challenger.json`, `deployer.json`, `proposer.json` and `unsafe_block_signer.json`, host B's Engine
+API secret and op-node identity beside host A's, and `addresses.env`; no `owner.json`, the owner's
+key being outside both hosts. Every hot key has therefore a second copy on host A, the challenger's
+included, which no service on host A reads. For Finchain mainnet `keys/mainnet/node-b-bundle.tar`
+is still there as well: the bundle of host B's secrets, the challenger's key among them, which
+`keys/README.md` says is deleted on both sides once it has been moved. Nothing in it is lost by
+deleting it: `make bundle-b CHAIN=mainnet` writes it again from the files beside it.
 
 ## 2. What each key can do, and how it is changed
 
@@ -73,7 +78,14 @@ that dependency is Ethereum's (finchain-pouw `docs/decisions.md` 39.2).
 
 ## 4. Status
 
-Prepared on 2026-12-06; `make key-inventory` has not yet been run on either chain. Accepted when the
-list is complete against the deployment records of both chains: the reading covers every role of
-each chain's `intent.toml` with the holder recorded here, and the PoUW stewards against finchain-pouw's
-deployment records; the copies in `keys/<chain>/` are confirmed on host A by file name.
+Read back on both chains on 2026-12-05 at 16:56 UTC, from host B, with `make key-inventory`:
+
+| Chain | L1 block | L2 block | Reads | Roles of `intent.toml` | Record |
+| --- | --- | --- | --- | --- | --- |
+| mainnet (8454) | 26565238 | 732924 | 11, all as recorded | 7 of 7 covered, same holders | `manifests/evidence/key-inventory-mainnet-20261205T165634Z.json` |
+| Sepolia (85422) | 12277018 | 1036819 | 14, all as recorded | 7 of 7 covered, same holders | `manifests/evidence/key-inventory-sepolia-20261205T165641Z.json` |
+
+Both records name the inventory file by its SHA-256 (`111ae18b...36e0`) and each chain's intent by
+its own. The copies in `keys/<chain>/` were confirmed on host A by file name the same night
+(section 1). The condition of PQ-2 - the list complete against the deployment records of both
+chains - is met; the acceptance is the owner's.
