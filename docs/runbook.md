@@ -7,8 +7,8 @@ host; unmarked steps run on host A.
 
 ## 0. Prerequisites
 
-- Docker with Compose v2 on both hosts. On macOS use Docker Desktop or OrbStack; keep the
-  machine awake (`sudo pmset -a sleep 0 disablesleep 1`) and on a wired connection.
+- Docker with Compose v2 on both hosts. On macOS use Colima from Homebrew (`node/README.md`),
+  open source and free for any use; keep the machine awake (`sudo pmset -a sleep 0 disablesleep 1`) and on a wired connection.
 - Private network between A and B (Tailscale or WireGuard). Note A's and B's private IPs.
 - Two L1 providers (one per host) with Sepolia execution RPC; one beacon API.
   `make l1-probe` shows which public endpoints answer from a host; a provider account

@@ -14,7 +14,7 @@
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 require_cmd docker awk
 load_env "$FINCHAIN_ROOT/versions.lock"
-docker info >/dev/null 2>&1 || die "docker daemon not reachable - start Docker (OrbStack / Docker Desktop / dockerd) and re-run"
+docker info >/dev/null 2>&1 || die "docker daemon not reachable - start Docker (macOS: colima start; Linux: the docker service) and re-run"
 
 target="${1:-all}"
 fail=0

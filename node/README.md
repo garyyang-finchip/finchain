@@ -11,32 +11,28 @@ flags (`node-b/docker-compose.yml`), plus the challenger, which is a role of the
 
 | Item | Mac | Linux |
 | --- | --- | --- |
-| Docker | Colima with the Docker command line, from Homebrew (below) | Docker Engine with the compose plugin, usable by your user |
+| Docker | `bash join.sh docker` (below): Colima and the Docker command line from Homebrew | Docker Engine with the compose plugin, usable by your user |
 | Size | 4 CPU cores, 16 GB memory, 200 GB free disk for one chain | the same |
-| Always on | `sudo pmset -a sleep 0 disablesleep 1` once; the script warns while the Mac may sleep | - |
+| Always on | set by `bash join.sh docker`; the script warns while the Mac may sleep | - |
 | Network | outbound only; nothing needs to reach the node | the same |
 
 Everything here is open source and free for any use, commercial use included: Homebrew, Colima,
-the Docker command line, Docker Compose and the Docker Engine Colima runs. Docker Desktop and other
-desktop apps with commercial licence terms are not needed. Nothing else is: no git, make or jq;
+the Docker command line, Docker Compose and the Docker Engine Colima runs. No desktop app and no
+software with a paid tier or a trial is needed. Nothing else is: no git, make or jq;
 the script uses curl, tar, openssl and sed, which both systems have.
 
-Docker on a Mac, once, in a terminal or over SSH (Homebrew asks for the account's password):
+Docker on a Mac, once, in a terminal or over SSH (it asks for the account's password):
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
-echo 'eval "$('"$(brew --prefix)"'/bin/brew shellenv)"' >> ~/.zprofile
-brew install colima docker docker-compose
-mkdir -p ~/.docker && printf '{"cliPluginsExtraDirs": ["%s/lib/docker/cli-plugins"]}\n' "$(brew --prefix)" > ~/.docker/config.json
-colima start --cpu 4 --memory 8 --disk 200 --vm-type vz
-brew services start colima
-docker compose version
+curl -fsSL https://raw.githubusercontent.com/garyyang-finchip/finchain/main/node/join.sh -o join.sh
+bash join.sh docker
 ```
 
-`colima start` runs a small Linux virtual machine with the Docker Engine in it; `brew services`
-starts it again when the account logs in, so a Mac that logs in by itself after a restart brings
-the node back.
+It installs Homebrew if missing, then Colima, the Docker command line and Compose
+(`brew install colima docker docker-compose`), starts Colima, a small Linux virtual machine with the
+Docker Engine in it (`colima start --cpu 4 --memory 8 --disk 200 --vm-type vz`), registers it to start
+again at login (`brew services start colima`), keeps the Mac awake (`pmset`) and ends with
+`docker compose version`. A Mac that logs in by itself after a restart brings the node back.
 
 ## Install and start
 
@@ -91,7 +87,7 @@ mainnet`) is accepted. The comparison uses the public RPC (`https://rpc.mainnet.
 | --- | --- |
 | Where it stands | `bash join.sh mainnet status` |
 | Follow op-node's log | `bash join.sh mainnet logs` |
-| Upgrade | `bash join.sh mainnet` again: it fetches the repository's current state and recreates only what changed (image versions are pinned in `versions.lock`) |
+| Upgrade | the two install lines again: the `curl` line fetches the current `join.sh`, then `bash join.sh mainnet` fetches the repository's current state and recreates only what changed (image versions are pinned in `versions.lock`); the data is kept |
 | Other Ethereum endpoints | edit `~/finchain-node/mainnet/node.env`, then `bash join.sh mainnet` |
 | Stop, data kept | `bash join.sh mainnet stop` |
 

@@ -324,7 +324,7 @@ what host B runs. A dedicated verifier target is part of the node-onboarding wor
 
 | Component | Where | Role |
 | --- | --- | --- |
-| op-reth (archive) + op-node (sequencer) | host A, an always-on Apple Silicon machine (OrbStack) | produces blocks every 2 s, signs unsafe block gossip |
+| op-reth (archive) + op-node (sequencer) | host A, an always-on Apple Silicon machine (Docker through Colima) | produces blocks every 2 s, signs unsafe block gossip |
 | op-batcher | host A | writes batch data to Sepolia as calldata (`demo`: about every 3 minutes) |
 | op-proposer | host A | creates a PermissionedDisputeGame (output proposal) every hour |
 | op-reth + op-node (verifier) | host B, AWS EC2 in Ohio | derives the chain from Sepolia on its own database and provider; follows A over p2p |

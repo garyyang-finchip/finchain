@@ -5,7 +5,7 @@
 | | Host A (sequencing) | Host B (verification) |
 | --- | --- | --- |
 | Machine | always-on operator machine (macOS, Apple Silicon expected) | AWS EC2, own instance for Finchain, 2 vCPU / 8 GiB minimum for M1-M3; scale to 8 vCPU / 32 GiB / 500 GB before dispute drills |
-| Runtime | Docker Desktop or OrbStack, Compose v2 | Docker Engine, Compose v2 |
+| Runtime | Colima from Homebrew (`node/README.md`), Compose v2 | Docker Engine, Compose v2 |
 | Public exposure | none | 80/443 (Caddy), 9222 TCP/UDP (p2p), SSH restricted |
 | Data | named Docker volumes (`finchain-a_*`); exclude from Time Machine | named volumes (`finchain-b_*`) on a gp3 volume |
 | L1 provider | provider 1 | provider 2 (different from A) |
@@ -116,7 +116,7 @@ manifests). If an image lacks one:
 
 1. preferred: run that component as a native binary from the same release tag on host A,
    with the same flags (document the binary checksum in `versions.lock`);
-2. fallback: run the amd64 image under emulation (Docker Desktop with Rosetta); acceptable
+2. fallback: run the amd64 image under emulation (Colima with Rosetta, `--vz-rosetta`); acceptable
    for the idle sequencer stack, not for proof work;
 3. the decision is recorded in the manifest's software section.
 
@@ -125,7 +125,7 @@ manifests). If an image lacks one:
 - Disable sleep: `sudo pmset -a sleep 0 disablesleep 1`; keep the machine on mains power
   and wired Ethernet.
 - Use named volumes, not bind mounts, for `op-reth` data (bind-mount I/O is slow on macOS).
-- Grant Docker enough memory (8 GiB or more) and disk in its settings.
+- Give the Docker virtual machine enough memory and disk when it is created: `colima start --cpu 4 --memory 8 --disk 200 --vm-type vz` (host A, running two chains, takes more memory).
 - Time synchronisation is on by default; verify in System Settings if blocks drift.
 
 ## Further verifiers

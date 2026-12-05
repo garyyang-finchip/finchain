@@ -2,6 +2,7 @@
 # Finchain verifier node in one command, on a Mac (Colima, node/README.md) or on Linux (Docker Engine).
 #
 #   curl -fsSL https://raw.githubusercontent.com/garyyang-finchip/finchain/main/node/join.sh -o join.sh
+#   bash join.sh docker             Mac only, once: Docker from open-source parts (Homebrew, Colima)
 #   bash join.sh mainnet            install or upgrade, then start (sepolia for Finchain Sepolia)
 #   bash join.sh mainnet status     where the node stands; says QUALIFIED once it matches the chain
 #   bash join.sh mainnet logs | stop
@@ -14,6 +15,29 @@
 # current state and recreates only what changed; the data is kept.
 set -eu
 CHAIN="${1:-}"; ACTION="${2:-up}"
+
+# Docker on a Mac, once: Homebrew, then Colima (a small Linux VM with the Docker Engine), the Docker command
+# line and Compose; all open source and free for any use. Starts again at login (brew services). Asks for the
+# account's password (Homebrew, pmset).
+if [ "$CHAIN" = docker ]; then
+  [ "$(uname)" = Darwin ] || { echo "macOS only. Linux: install Docker Engine with the compose plugin."; exit 1; }
+  shellenv() { for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do if [ -x "$b" ]; then eval "$("$b" shellenv)"; return 0; fi; done; return 1; }
+  command -v brew >/dev/null 2>&1 || shellenv || true
+  command -v brew >/dev/null 2>&1 || { /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; shellenv; }
+  grep -q 'brew shellenv' ~/.zprofile 2>/dev/null || echo "eval \"\$($(brew --prefix)/bin/brew shellenv)\"" >> ~/.zprofile
+  brew install colima docker docker-compose
+  mkdir -p ~/.docker
+  if [ ! -f ~/.docker/config.json ]; then
+    printf '{"cliPluginsExtraDirs": ["%s/lib/docker/cli-plugins"]}\n' "$(brew --prefix)" > ~/.docker/config.json
+  elif ! grep -q cliPluginsExtraDirs ~/.docker/config.json; then
+    echo "add \"cliPluginsExtraDirs\": [\"$(brew --prefix)/lib/docker/cli-plugins\"] to ~/.docker/config.json, then run this again"; exit 1
+  fi
+  colima status >/dev/null 2>&1 || colima start --cpu 4 --memory 8 --disk 200 --vm-type vz
+  brew services start colima
+  sudo pmset -a sleep 0 disablesleep 1
+  docker compose version && echo "Docker is ready. Next: bash join.sh mainnet"
+  exit 0
+fi
 REPO_URL="${FINCHAIN_REPO:-https://github.com/garyyang-finchip/finchain}"   # FINCHAIN_REPO, FINCHAIN_PUBLIC_RPC: overrides
 case "$CHAIN" in
   mainnet) ID=8454;  SRC=chain/mainnet/out; PUBLIC=https://rpc.mainnet.finchain.one
@@ -22,7 +46,7 @@ case "$CHAIN" in
   sepolia) ID=85422; SRC=chain/out; PUBLIC=https://rpc.finchain.one
            RPC_PORT=8545; WS_PORT=8546; OPNODE_PORT=8547; P2P_PORT=9222
            L1=https://ethereum-sepolia-rpc.publicnode.com; BEACON=https://ethereum-sepolia-beacon-api.publicnode.com ;;
-  *) echo "usage: bash join.sh <mainnet|sepolia> [up|status|logs|stop]"; exit 1 ;;
+  *) echo "usage: bash join.sh docker (Mac, once) | bash join.sh <mainnet|sepolia> [up|status|logs|stop]"; exit 1 ;;
 esac
 PUBLIC="${FINCHAIN_PUBLIC_RPC:-$PUBLIC}"
 BASE="${FINCHAIN_NODE_HOME:-$HOME/finchain-node}"; W="$BASE/$CHAIN"; PROJECT="finchain-node-$CHAIN"
@@ -70,7 +94,7 @@ esac
 # 1. the machine
 for c in curl tar openssl sed; do command -v "$c" >/dev/null || die "the command $c is missing"; done
 if ! command -v docker >/dev/null || ! docker compose version >/dev/null 2>&1; then
-  die "Docker is missing. Mac: Colima, as in node/README.md (brew install colima docker docker-compose). Linux: Docker Engine with the compose plugin."
+  die "Docker is missing. Mac: bash join.sh docker. Linux: Docker Engine with the compose plugin."
 fi
 docker info >/dev/null 2>&1 || die "Docker does not answer. Mac: colima start. Linux: start docker, and let this user use it (sudo usermod -aG docker \$USER, log in again)"
 if [ "$(uname)" = Darwin ] && pmset -g 2>/dev/null | grep -Eq '^ *sleep +[1-9]'; then
