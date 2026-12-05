@@ -20,6 +20,13 @@ compose_host() {
     --env-file "$FINCHAIN_ROOT/versions.lock" --env-file "$FINCHAIN_ROOT/profiles/${PROFILE}.env" \
     --env-file "$(host_env "$host")" "$@"
 }
+# container_arg <service> <flag> -> the value the running container was started with, or nothing
+container_arg() {
+  local cid
+  cid="$(compose_host ps -q "$1" 2>/dev/null | head -n 1 || true)"
+  [ -n "$cid" ] || return 0
+  docker inspect -f '{{range .Args}}{{println .}}{{end}}' "$cid" 2>/dev/null | awk -F= -v f="$2" '$1 == f { print $2 }' | tail -n 1 || true
+}
 
 echo "== containers ($STACK-$host)"
 compose_host ps --format 'table {{.Service}}\t{{.State}}\t{{.Status}}'
@@ -33,9 +40,27 @@ if s="$(rpc "$NODE" optimism_syncStatus 2>/dev/null)"; then
   l1_age=$(( $(date +%s) - $(echo "$s" | jq -r '.result.head_l1.timestamp // 0') ))
   gap=$(( $(echo "$s" | jq -r '.result.unsafe_l2.number // 0') - $(echo "$s" | jq -r '.result.safe_l2.number // 0') ))
   echo "L1 head age $((l1_age / 60)) min; unsafe-safe gap $gap blocks"
-  if [ "$l1_age" -gt 600 ] || [ "$gap" -gt 1800 ]; then
-    echo "WARNING: L1 tracking looks stalled (L1 head older than 10 min or safe more than an hour behind unsafe)."
-    echo "         Check the op-node log for L1 RPC errors (quota, 429, timeouts) and see docs/runbook.md, section 8."
+  # the gap a node sees at the end of a channel: the channel's duration in L2 blocks (12 s L1 blocks, 2 s L2
+  # blocks) and ten minutes for the batch to land and be derived; never under an hour's worth
+  gap_limit=$(( ${BATCHER_MAX_CHANNEL_DURATION:-15} * 6 + 300 )); [ "$gap_limit" -ge 1800 ] || gap_limit=1800
+  if [ "$l1_age" -gt 600 ] || [ "$gap" -gt "$gap_limit" ]; then
+    echo "WARNING: L1 tracking looks stalled (L1 head older than 10 min, or safe more than $gap_limit blocks behind unsafe,"
+    echo "         more than a channel of profile $PROFILE explains). Check the op-node log for L1 RPC errors (quota, 429,"
+    echo "         timeouts) and see docs/runbook.md, section 8; on host A also the batcher's log, balance and base-fee cap."
+  fi
+  if [ "$host" = a ]; then
+    # the sequencer stops building at its max safe lag; the value is read from the running op-node
+    msl="$(container_arg op-node --sequencer.max-safe-lag)"
+    if [ -n "$msl" ]; then
+      echo "sequencer max safe lag: $msl blocks; the gap is $(( gap * 100 / msl ))% of it"
+      if [ "$gap" -ge $(( msl * 8 / 10 )) ]; then
+        echo "WARNING: the unsafe head is close to the sequencer's max safe lag; at $msl blocks the sequencer stops building"
+        echo "         until a batch lands. Read the batcher's log, balance and base-fee cap below (docs/runbook.md 10.1)."
+      fi
+      if [ -n "${SEQUENCER_MAX_SAFE_LAG:-}" ] && [ "$msl" != "$SEQUENCER_MAX_SAFE_LAG" ]; then
+        echo "  profile $PROFILE names $SEQUENCER_MAX_SAFE_LAG; op-node takes it when it is recreated (make sequencer-a)"
+      fi
+    fi
   fi
   # Where the safe head stands in the sequencing window. The batch of an L2 block must land on L1 within
   # seq_window_size L1 blocks of the block's L1 origin. When the batcher stops, the safe head's origin falls
@@ -73,7 +98,22 @@ if b="$(rpc "$L2" eth_blockNumber 2>/dev/null | jq -r .result)"; then
 fi
 
 echo "== peers"
-rpc "$NODE" opp2p_peers '[true]' 2>/dev/null | jq -r '"connected: \(.result.totalConnected)"' || true
+rpc "$NODE" opp2p_peers '[true]' 2>/dev/null | jq -r '"op-node (gossip of unsafe blocks): \(.result.totalConnected)"' || true
+# op-reth's devp2p peers: the other host's execution client, from which a hole in the unsafe blocks is filled
+# (docs/networking.md, "Execution-client peering"). Expected on host A when node-a/secrets<suffix>/reth-peers.txt
+# names a peer, on host B when node-b/.env<suffix> sets B_RETH_P2P_BIND_IP.
+el_peers="$(rpc "$L2" net_peerCount 2>/dev/null | jq -r '.result // empty' 2>/dev/null || true)"
+if [ -n "$el_peers" ]; then
+  el_peers=$((el_peers))
+  echo "op-reth (devp2p, fills holes in the unsafe blocks): $el_peers"
+  expect=""
+  if [ "$host" = a ] && [ -s "$(secrets_dir a)/reth-peers.txt" ]; then expect="make reth-peer-a CHAIN=$CHAIN"; fi
+  if [ "$host" = b ] && [ -n "${B_RETH_P2P_BIND_IP:-}" ]; then expect="make reth-peer-a CHAIN=$CHAIN on host A"; fi
+  if [ -n "$expect" ] && [ "$el_peers" -eq 0 ]; then
+    echo "WARNING: op-reth has no peer although the two hosts' execution clients are set up to peer. A hole in the"
+    echo "         unsafe blocks then waits for the next batch. Run $expect (docs/networking.md)."
+  fi
+fi
 
 if [ -f "$KEYS_DIR/addresses.env" ]; then
   echo "== L1 balances of hot roles"
@@ -94,31 +134,37 @@ if [ -f "$KEYS_DIR/addresses.env" ]; then
   if [ "$host" = a ]; then
     echo "== batcher: what runs, and how long its balance lasts"
     cid="$(compose_host ps -q op-batcher 2>/dev/null | head -n 1 || true)"
-    duration=""; batch_type=""; floor_gwei=""
+    duration=""; batch_type=""; floor_gwei=""; cap_gwei=""
     if [ -n "$cid" ]; then
       args="$(docker inspect -f '{{range .Args}}{{println .}}{{end}}' "$cid" 2>/dev/null || true)"
       duration="$(printf '%s\n' "$args" | awk -F= '$1 == "--max-channel-duration" { print $2 }' | tail -n 1)"
       batch_type="$(printf '%s\n' "$args" | awk -F= '$1 == "--batch-type" { print $2 }' | tail -n 1)"
-      # one variable is picked out of the container's environment; the rest of it, the key included, is never printed
-      floor_gwei="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$cid" 2>/dev/null | awk -F= '$1 == "OP_BATCHER_TXMGR_MIN_TIP_CAP" { print $2 }' | tail -n 1 || true)"
+      # two variables are picked out of the container's environment; the rest of it, the key included, is never printed
+      envs="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$cid" 2>/dev/null | awk -F= '$1 == "OP_BATCHER_TXMGR_MIN_TIP_CAP" || $1 == "OP_BATCHER_TXMGR_MAX_BASEFEE"' || true)"
+      floor_gwei="$(printf '%s\n' "$envs" | awk -F= '$1 == "OP_BATCHER_TXMGR_MIN_TIP_CAP" { print $2 }' | tail -n 1)"
+      cap_gwei="$(printf '%s\n' "$envs" | awk -F= '$1 == "OP_BATCHER_TXMGR_MAX_BASEFEE" { print $2 }' | tail -n 1)"
+      envs=""
     fi
     base_hex="$(rpc "$L1_RPC_URL" eth_getBlockByNumber '["latest",false]' 2>/dev/null | jq -r '.result.baseFeePerGas // empty' 2>/dev/null || true)"
     tip_hex="$(rpc "$L1_RPC_URL" eth_maxPriorityFeePerGas 2>/dev/null | jq -r '.result // empty' 2>/dev/null || true)"
     if [ -z "$duration" ] || [ -z "$base_hex" ]; then
       echo "  not available: op-batcher is not running here, or the L1 endpoint gave no base fee"
     else
-      awk -v d="$duration" -v bt="${batch_type:-1}" -v floor="${floor_gwei:-1}" -v base="$((base_hex))" -v tip="$(( ${tip_hex:-0x0} ))" \
+      awk -v d="$duration" -v bt="${batch_type:-1}" -v floor="${floor_gwei:-1}" -v cap="${cap_gwei:-0}" -v base="$((base_hex))" -v tip="$(( ${tip_hex:-0x0} ))" \
           -v bal="$batcher_wei" -v gas="${EST_BATCHER_GAS_IDLE:-28000}" -v low="${BATCHER_LOW_ETH:-0.01}" 'BEGIN {
         # the batcher counts the duration of a channel from the L1 origin of the last channel it submitted,
         # which trails the L1 head by the sequencer confirmation depth: 15 blocks gave one transaction every 10
         eff = d - 5; if (eff < 1) eff = 1;
         per_day = 86400 / (12 * eff);
         tip_gwei = tip / 1e9; if (tip_gwei < floor) tip_gwei = floor;
-        price = base / 1e9 + tip_gwei;
+        # above the cap nothing is sent at this price; the batches wait and go at the cap or under it
+        price = ((cap > 0 && base / 1e9 > cap) ? cap : base / 1e9) + tip_gwei;
         spend = per_day * gas * price / 1e9;
         bal_eth = bal / 1e18;
         printf "  running: a channel every %d L1 blocks, about %.0f transactions a day on a quiet chain; batch type %s; priority-fee floor %s gwei\n", d, per_day, bt, floor;
-        printf "  L1 now: base fee %.3f gwei, priority fee %.3f gwei\n", base / 1e9, tip_gwei;
+        printf "  L1 now: base fee %.3f gwei, priority fee %.3f gwei; %s\n", base / 1e9, tip_gwei, (cap > 0 ? sprintf("base-fee cap %s gwei", cap) : "no base-fee cap");
+        if (cap > 0 && base / 1e9 > cap)
+          printf "WARNING: the L1 base fee is above the batcher'"'"'s cap: batches wait until it falls (docs/runbook.md 10.1). Mind the\n         margin in the sequencing window above; under 600, lift the cap: make fee-tuning-a CAP=0, then make batcher-a\n";
         printf "  at this price about %.6f ETH a day; the balance of %.4f ETH lasts about %.0f days\n", spend, bal_eth, (spend > 0 ? bal_eth / spend : 0);
         if (bt == "0") printf "WARNING: singular batches are the recovery setting (docs/runbook.md 10.4): return to span batches with make batcher-a\n";
         if (bal_eth < low || (spend > 0 && bal_eth / spend < 14))

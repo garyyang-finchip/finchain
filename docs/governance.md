@@ -35,8 +35,14 @@ decision.
   committed, never placed in shared folders.
 - The deployer key may be drained after deployment; it holds no role.
 - Rotation: `unsafeBlockSigner` and `batcher` are changed through SystemConfig by the
-  owner; the proposer and challenger of the permissioned game are immutable per game
-  implementation and require a new implementation to rotate.
+  owner. The proposer and challenger of the permissioned game are fixed per game: since
+  op-contracts v7 they are part of the arguments the factory keeps for the game type, so the
+  owner rotates them with `DisputeGameFactory.setImplementation(1, implementation, args)` and
+  new arguments, and games already created keep theirs. (Until 2026-12-06 this line said a new
+  implementation was needed; that was the rule before v7.)
+- The full list of keys with authority over each chain - who holds them, where they live,
+  what they can do, how they are rotated and revoked, ranked by what their failure reaches -
+  is `docs/key-inventory.md`, read back on chain by `make key-inventory CHAIN=<name>`.
 
 ## Change control
 

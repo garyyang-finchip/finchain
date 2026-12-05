@@ -44,6 +44,7 @@ K4) and did not wait for it. Public statements about bridging, withdrawals or se
 | 8 | FOGA chain table | FOGA 1.1.0 adds chain 8454 (RPC hostname, explorer) after the chain has run stably, as an incremental release; FOGA never depends on Finchain, the entry is an option offered to cells. |
 | 9 | Explorer and registries | An explorer instance for mainnet beside Sepolia's; the `ethereum-lists/chains` entry (`registry/`); the manifest `manifests/finchain-mainnet/`. |
 | 10 | Batch cadence and fees | Ruled by the owner on 2026-12-03, after the batcher had used its 0.3 ETH in twelve days and the chain had run without it (section 5): one batch an hour (`BATCHER_MAX_CHANNEL_DURATION=300` in `profiles/mainnet.env`, about 24 transactions a day instead of about 740), and a priority-fee floor of 0.05 gwei instead of upstream's 1 gwei for the batcher, the proposer and the challenger (`make fee-tuning-a`, `make fee-tuning-b`). Calldata stays (decision 5) and the proposal cadence of decision 2 stays. The sequencer's max safe lag, 3600 L2 blocks, is unchanged, so the sequencer is not restarted for this. Trade-off: the safe head is up to an hour behind the unsafe head, `finalized` about 13 minutes more. Estimated batcher spend: 0.0003 ETH a day at a base fee of 0.35 gwei, 0.0007 at 1 gwei, 0.0045 at 6.5 gwei, against 0.025 measured before - estimates until a week has been measured (`docs/funding-model.md` section 2). The batcher's 0.3 ETH of decision 7 was a budget of twelve days, not a float: the batcher is funded in small amounts against the runway `make status-a` prints. A longer duration - upstream's figure for the least cost is 1500 L1 blocks, five hours - needs the max safe lag raised with it, which recreates the sequencer's op-node: not decided. |
+| 11 | Base-fee cap, max safe lag, execution-client peering | The second operations package, built on 2026-12-06 at the owner's word after the recovery of section 5. A base-fee cap of 20 gwei for the batcher (`BATCHER_MAX_BASEFEE_GWEI` in `profiles/mainnet.env`, written by `make fee-tuning-a` and taken by `make batcher-a`): two hourly transactions after the recovery paid 119 and 172 gwei a unit of gas, 0.0034 and 0.0048 ETH, where an ordinary one costs 0.00001 to 0.00009 ETH; above the cap the batch waits and goes when the fee falls, at most about 0.0006 ETH. With it, the sequencer's max safe lag from 3600 to 10800 L2 blocks, six hours (`SEQUENCER_MAX_SAFE_LAG`), so that the chain keeps building through about five hours of fees above the cap; op-node takes the value when it is recreated, `make sequencer-a`, a restart of the sequencer that the owner schedules by itself. And the execution clients of the two hosts peered over the private network (`docs/networking.md`), so that a hole in host B's unsafe blocks is filled from host A instead of waiting for the next batch. Trade-off: during a fee spike the safe head, `finalized` and the next proposal wait; the sequencing window of twelve hours still ends any wait, and `make status-a` warns before. Status: built, not yet applied on the hosts. |
 
 ## 2. Sequence
 
@@ -216,7 +217,7 @@ No mainnet container is started until that record exists for the dry run.
   the lifecycle of an uncontested Type 8 game - one claim, no moves - and type 1 stays the
   respected type; the game's bond is a credit of its creator, not yet closed, unlocked or paid.
 
-## 5. The batcher outage of 2026-11-30 and the revision of 2026-12-03
+## 5. The batcher outage of 2026-11-30, the revision of 2026-12-03 and the recovery of 2026-12-04
 
 What happened, from the chain. The batcher `0xaEBc426e48370992437956C3EFbA4A8572397968` was
 given 0.1 ETH by the deployer on 2026-11-18 and 0.2005 ETH from the owner's account on
@@ -249,8 +250,28 @@ margin in the sequencing window, the age of the latest block and the batcher's r
 with a warning; the targets that recreate one service of host A and refuse a second chain
 without its profile; and the recovery after an expired window (`docs/runbook.md` section 10).
 
-Status at this revision: prepared, not run. The recovery of runbook 10.4 has not been run on
-this chain or drilled on the devnet; its steps 2, 3 and 7 are upstream's procedure for the
-pinned op-node, and step 6 is this repository's shortcut with its way back. The record of the
-run - the readings before and after, the transactions and what they cost - is added here when
-it has been made.
+The recovery, run with `docs/runbook.md` 10.4 from the owner's terminals (the readings are the
+owner's `make status-a`, `make status-b` and `make compare` outputs and the services' logs; the
+times are UTC):
+
+| When | What |
+| --- | --- |
+| 2026-12-03 | Steps 1 to 3 on host A: the floors written and the proposer recreated, the batcher started with singular batches, recover mode on. Host A's op-reth had been killed 25 times (exit 137) since the window expired, on deep reorganisations; its last restart was at 15:21:58Z and it has not restarted since. Host B: the challenger recreated with its floor. |
+| 2026-12-04 | Step 4 from the deployer: the transfer of 0.02 ETH to the batcher waited without a receipt, the endpoint having suggested a priority fee of 100,000 wei; it was replaced at nonce 6 with 0.05 gwei and a fee cap of 2 gwei, sent to three public endpoints, and mined. |
+| 2026-12-04 18:38Z | The batcher could not send its first singular batch (nonce 8887, gas limit 6,433,880, fee cap 3.14 gwei at a base fee of 1.65 gwei): 0.0202 ETH needed, 0.020066 held. The owner sent 0.02 ETH from his wallet and the singular batches began. |
+| 2026-12-04 | Step 6 at a margin of 365: span batches; the safe head two hours further with each. |
+| 2026-12-04 about 20:08Z | Steps 7 and 8: recover mode off at a margin of 3507 with the latest block one second old; hosts A and B the same block and state at `safe`, #695671. The owner sent the batcher 0.05 ETH at 20:23Z. |
+| 2026-12-05 | Host B's unsafe head stood at its safe head until the next batch: the catch-up blocks 695672 to 695900 carried past timestamps and every op-node refuses gossiped blocks more than 60 seconds old, and B's op-reth had no peer to fetch them from (decision 11). At 07:14Z B followed A, the latest block zero seconds old. |
+
+What it cost, from the transactions: about 0.034 ETH for the whole recovery. Singular batches
+cost about 0.0006 ETH a minute, and the minutes between a margin of 300 and the switch at 365
+about 0.008 ETH of it. Since the recovery an hourly batch is 25,000 to 30,000 gas and 0.00001 to
+0.00009 ETH, except two transactions at 119 and 172 gwei a unit of gas, 0.0034 and 0.0048 ETH
+(decision 11). Transactions sent to the sequencer between 2026-11-30T18:58Z and the recovery are
+not part of the chain.
+
+What changed in the procedure after the run (`docs/runbook.md` 10.4): the batcher is given at
+least what its first transaction asks, 0.03 ETH at a base fee up to 1 gwei; the switch to span
+batches comes the moment the margin reaches 300; `make fund-roles` pays at least 0.05 gwei and
+says how to replace a transfer that waits; `make compare` takes its settings by name, since a
+setting left out had moved the next one into its place and printed host B's heads as host A's.

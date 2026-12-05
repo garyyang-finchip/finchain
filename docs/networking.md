@@ -52,6 +52,35 @@ Use Tailscale (or WireGuard) on both hosts. In the env files:
 Checks: `make peers-a` / `make peers-b` show one connected peer; `make status-b` shows
 the unsafe head following A.
 
+## Execution-client peering
+
+The two op-node instances exchange unsafe blocks over gossip; the two op-reth instances run with
+`--disable-discovery` and, until a chain sets up the peering below, have no peer. That matters when
+op-node misses blocks. op-node refuses a gossiped block that is more than 60 seconds older than its
+own clock, and fills a hole in its chain of unsafe blocks only by handing the block after the hole to
+its execution client, which fetches the missing blocks from its devp2p peers. Without a peer the hole
+stays until the next batch brings the blocks from L1. On Finchain mainnet after the recovery of
+2026-12-04 the sequencer built its catch-up blocks with past timestamps, host B refused blocks
+695672 to 695900 for their age, and B's unsafe head stood at its safe head until the next hourly
+batch (`docs/mainnet.md` section 5).
+
+The peering is per chain and follows the direction of the op-node link: host A dials host B over the
+private network. Host B publishes op-reth's devp2p port on its private address only; nothing on host
+A is restarted.
+
+| Step | On | Command | Effect |
+| --- | --- | --- | --- |
+| 1 | B | add `B_RETH_P2P_BIND_IP=<B's private address>` and `B_RETH_P2P_PORT=<port>` to `node-b/.env.<chain>` (mainnet: 30313, so that a later Sepolia peering can keep 30303) | from now on the Makefile adds `node-b/docker-compose.reth-p2p.yml` to that chain's host B stack |
+| 2 | B | `make reth-p2p-b CHAIN=<chain> PROFILE=<profile>` | op-reth of host B recreated alone, with the port; the public RPC answers again when op-reth is back, a minute or two |
+| 3 | B | `make reth-enode-b CHAIN=<chain>` | prints op-reth's enode at the private address and port; its public key is derived from the node key in op-reth's data directory, which is not printed |
+| 4 | A | `make reth-peer-a CHAIN=<chain> ENODE=<the line>` | `admin_addTrustedPeer` on A's op-reth (its admin API listens on A's private port only); waits up to 60 s for the connection; records the enode in `node-a/secrets.<chain>/reth-peers.txt` |
+| 5 | A, B | `make status-a`, `make status-b` | `op-reth (devp2p ...): 1` on both hosts |
+
+op-reth writes its connected peers to `known-peers.json` in its data directory when it stops and dials
+them when it starts. After a restart of host A's op-reth `make status-a` warns if the peer is gone, and
+`make reth-peer-a CHAIN=<chain>` without `ENODE` adds the recorded one again. Finchain Sepolia's stacks
+are not changed by any of this: their env files do not set `B_RETH_P2P_BIND_IP`.
+
 ## Ports
 
 | Port | Service | A | B |
@@ -60,6 +89,7 @@ the unsafe head following A.
 | 8551 | Engine API | container network only | container network only |
 | 8547 | op-node RPC (admin, unauthenticated) | private IP only | private IP only |
 | 9222 | op-node p2p TCP/UDP | all interfaces (reachable over the private network) | public |
+| 30303 (container) | op-reth devp2p TCP | not published; dials B | private IP only, at `B_RETH_P2P_PORT`, on a chain that sets `B_RETH_P2P_BIND_IP` |
 | 8548 / 8560 | batcher / proposer admin RPC | private IP only | - |
 | 80 / 443 | Caddy | - | public |
 | 7300 / 9001 | metrics | private IP only | private IP only |

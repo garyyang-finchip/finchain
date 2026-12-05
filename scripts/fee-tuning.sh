@@ -13,6 +13,13 @@
 # service's -extra.env file, which compose reads when the container is next created. The service
 # still pays what the L1 endpoint suggests when that is more.
 #
+# The batcher's base-fee cap. A profile may also name BATCHER_MAX_BASEFEE_GWEI; it is written as
+# OP_BATCHER_TXMGR_MAX_BASEFEE into op-batcher-extra.env. While the L1 base fee is above it the batcher's
+# transaction manager builds no transaction and raises no fee, and the batch waits (docs/runbook.md section
+# 10.1). 0 lifts the cap: the line is removed. CAP=<gwei> on the make command line (BATCHER_CAP here) takes
+# the place of the profile's value for one run, e.g. CAP=0 to lift the cap while the L1 base fee stays high.
+# No cap is written for the proposer or the challenger.
+#
 # Nothing is restarted here. A value takes effect when the one service is recreated:
 #   make batcher-a, make proposer-a, make restart-b SVC=op-challenger   (with CHAIN and PROFILE)
 # A profile that sets none of the variables changes nothing, and other lines of the files are kept.
@@ -22,7 +29,9 @@
 require_cmd awk
 host="${1:?a|b}"
 [ -n "${PROFILE:-}" ] || die "PROFILE is not set: PROFILE=<name> scripts/fee-tuning.sh <a|b>"
+cap_cli="${BATCHER_CAP:-}"   # read before the profile, which would set the profile's value over it
 load_standard_env
+[ -z "$cap_cli" ] || BATCHER_MAX_BASEFEE_GWEI="$cap_cli"
 
 case "$host" in
   a) pairs="op-batcher:OP_BATCHER_TXMGR_MIN_TIP_CAP:${BATCHER_MIN_TIP_CAP_GWEI:-} op-proposer:OP_PROPOSER_TXMGR_MIN_TIP_CAP:${PROPOSER_MIN_TIP_CAP_GWEI:-}" ;;
@@ -65,6 +74,36 @@ for pair in $pairs; do
   echo "$svc: $key=${before:-<unset, upstream default 1>} -> $value in $file"
   changed=$((changed + 1))
 done
+
+# the batcher's base-fee cap (host A only): a decimal number of gwei, 0 to lift it
+if [ "$host" = a ] && [ -n "${BATCHER_MAX_BASEFEE_GWEI:-}" ]; then
+  file="$dir/op-batcher-extra.env"; key=OP_BATCHER_TXMGR_MAX_BASEFEE; value="$BATCHER_MAX_BASEFEE_GWEI"
+  case "$value" in
+    ''|*[!0-9.]*|*.*.*) die "op-batcher: the base-fee cap must be a decimal number of gwei: $value" ;;
+  esac
+  before="$( { [ -f "$file" ] && awk -F= -v k="$key" '$1 == k { print $2 }' "$file" | tail -n 1; } || true)"
+  if awk -v v="$value" 'BEGIN { exit !(v == 0) }'; then
+    if [ -n "$before" ]; then
+      tmp="$(mktemp "${file}.XXXXXX")"
+      awk -v k="$key" 'index($0, k "=") != 1' "$file" > "$tmp"; chmod 600 "$tmp"; mv "$tmp" "$file"
+      echo "op-batcher: $key=$before removed from $file: no base-fee cap"
+      changed=$((changed + 1))
+    else
+      echo "op-batcher: no base-fee cap, as $file already has it"
+    fi
+  else
+    awk -v v="$value" 'BEGIN { exit !(v >= 2) }' || die "op-batcher: a base-fee cap under 2 gwei would hold batches back on an ordinary day: $value"
+    if [ "$before" = "$value" ]; then
+      echo "op-batcher: $key=$value already in $file"
+    else
+      set_line "$file" "$key" "$value"
+      echo "op-batcher: $key=${before:-<unset, no cap>} -> $value in $file"
+      changed=$((changed + 1))
+    fi
+  fi
+elif [ "$host" = a ]; then
+  echo "op-batcher: profile $PROFILE sets no base-fee cap; $dir/op-batcher-extra.env keeps what it has"
+fi
 
 if [ "$changed" -gt 0 ]; then
   echo "Written; nothing was restarted. The value is read when the service's container is created:"

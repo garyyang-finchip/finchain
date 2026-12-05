@@ -1,0 +1,528 @@
+{
+  "schema": "finchain.key-inventory/1",
+  "recordedAt": "2026-12-06",
+  "item": "PQ-2 of the post-quantum round (finchain-pouw docs/decisions.md section 39)",
+  "basis": [
+    "chain/<chain>/deployer/intent.toml and state.json",
+    "chain/<chain>/out/l1-addresses.json, genesis.json, chain-record.json, erc8004.json",
+    "manifests/onchain-12190350.json and manifests/onchain-mainnet-26443627.json",
+    "finchain-pouw deployments/ and its round files"
+  ],
+  "readBy": "make key-inventory CHAIN=<name>: every holder below read on chain at one block, against this file and the chain's intent.toml",
+  "noKeyRead": "addresses and configuration only; no key file was opened for this inventory",
+  "rankNote": "1 reaches the most; 0 is outside Finchain's control",
+  "outside": [
+    "FOGA's keys (the World deployer W, the drill roles, the cells on E05 and E06): inventoried by the FOGA repository",
+    "node identities and local secrets (op-node p2p keys, op-reth node keys, Engine API JWTs): they carry no authority on chain",
+    "keys of parties to PoUW rounds: each acts for itself; their move to a new scheme is PQ-3's"
+  ],
+  "chains": {
+    "sepolia": {
+      "chainId": 85422,
+      "l1ChainId": 11155111,
+      "chainDir": "chain",
+      "keys": [
+        {
+          "id": "owner",
+          "role": "owner",
+          "intentRoles": [
+            "l1ProxyAdminOwner",
+            "l2ProxyAdminOwner",
+            "systemConfigOwner"
+          ],
+          "holder": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+          "custody": {
+            "kind": "cold",
+            "where": "the owner's own wallet, outside both hosts (docs/mainnet.md decision 4)"
+          },
+          "can": [
+            "upgrade every L1 proxy of the chain through its ProxyAdmin: OptimismPortal, the bridges, SystemConfig, DisputeGameFactory, AnchorStateRegistry, DelayedWETH",
+            "upgrade every L2 predeploy through the L2 ProxyAdmin, with an L2 transaction from its own account",
+            "set SystemConfig: the batcher, the unsafe-block signer, gas and fee parameters",
+            "set the dispute game implementations, their arguments (proposer and challenger included) and their initial bonds",
+            "upgrade the ERC-8004 identity and reputation registries of the chain (UUPS)"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "OpChainProxyAdmin",
+              "call": "owner()(address)"
+            },
+            {
+              "layer": "l1",
+              "to": "SystemConfigProxy",
+              "call": "owner()(address)"
+            },
+            {
+              "layer": "l1",
+              "to": "DisputeGameFactoryProxy",
+              "call": "owner()(address)"
+            },
+            {
+              "layer": "l2",
+              "to": "0x4200000000000000000000000000000000000018",
+              "call": "owner()(address)"
+            },
+            {
+              "layer": "l2",
+              "to": "0x363E71C6c33d4B5980B31B558D1E16B52EB3C8E9",
+              "call": "owner()(address)"
+            },
+            {
+              "layer": "l2",
+              "to": "0xF0A3ba008486cCc0bf994d5c06cE095E0b1D08e2",
+              "call": "owner()(address)"
+            }
+          ],
+          "rotate": "transferOwnership on each owned contract: the L1 ProxyAdmin, SystemConfig and DisputeGameFactory on L1, the L2 ProxyAdmin on L2, the two ERC-8004 registries; a contract left out keeps the old owner (decision 4 names the move to a Safe)",
+          "revoke": "none below it: the owner is the root; once its key is lost or forged, only a transfer signed by the same key moves the roles, and the shared guardian can pause the portal",
+          "reaches": "every asset bridged to the chain and every rule of the chain",
+          "rank": 1
+        },
+        {
+          "id": "proposer",
+          "role": "proposer of the permissioned game (type 1)",
+          "intentRoles": [
+            "proposer"
+          ],
+          "holder": "0xde49748Ec95Ac4eAb9A12F3Bc7124A469b4073b6",
+          "custody": {
+            "kind": "hot",
+            "where": "host A: node-a/secrets/op-proposer.env; written by make keys to keys/proposer.json"
+          },
+          "can": [
+            "create dispute games of type 1, each proposing an output root, against its L1 bond"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "DisputeGameFactoryProxy",
+              "gameArgs": 1,
+              "field": "proposer"
+            }
+          ],
+          "rotate": "the owner sets new arguments for type 1 (DisputeGameFactory.setImplementation(1, implementation, args)) with the new proposer; games already created keep theirs",
+          "revoke": "the same; until then the challenger answers a false proposal within its clock",
+          "reaches": "withdrawals: a false output root that is not challenged in time can prove withdrawals of assets that were never deposited",
+          "rank": 2
+        },
+        {
+          "id": "challenger",
+          "role": "challenger of the permissioned game (type 1)",
+          "intentRoles": [
+            "challenger"
+          ],
+          "holder": "0xD0236e0d768cC4456eeD2a5373FeB35413192e58",
+          "custody": {
+            "kind": "hot",
+            "where": "host B: node-b/secrets/op-challenger.env; written by make keys on host A to keys/challenger.json and moved once in node-b-bundle.tar"
+          },
+          "can": [
+            "counter claims in games of type 1",
+            "resolve games and claim bonds"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "DisputeGameFactoryProxy",
+              "gameArgs": 1,
+              "field": "challenger"
+            }
+          ],
+          "rotate": "as the proposer: new arguments for type 1 from the owner",
+          "revoke": "the same",
+          "reaches": "the defence of withdrawals: a challenger that is down or forged lets a false proposal stand, or contests true ones and delays withdrawals; it holds the bonds it wins",
+          "rank": 3
+        },
+        {
+          "id": "batcher",
+          "role": "batcher",
+          "intentRoles": [
+            "batcher"
+          ],
+          "holder": "0x7487f13d57e19D8CBEAC42fd1130b4311eB32157",
+          "custody": {
+            "kind": "hot",
+            "where": "host A: node-a/secrets/op-batcher.env; written by make keys to keys/batcher.json"
+          },
+          "can": [
+            "post the batches from which every node derives the chain: the order and the content of L2 blocks, within the derivation rules"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "SystemConfigProxy",
+              "call": "batcherHash()(bytes32)",
+              "match": "bytes32-address"
+            }
+          ],
+          "rotate": "the owner sets the new batcher in SystemConfig (setBatcherHash); from that L1 block only the new key's batches count",
+          "revoke": "the same",
+          "reaches": "the chain's content and liveness: a forged batcher can censor or reorder transactions and halt the safe head; it cannot forge a user's signature; its own ETH is spent",
+          "rank": 4
+        },
+        {
+          "id": "unsafe-block-signer",
+          "role": "unsafe-block signer",
+          "intentRoles": [
+            "unsafeBlockSigner"
+          ],
+          "holder": "0x6aa496d0B1E3fdbfd2083433F54eFEACbEa47c3f",
+          "custody": {
+            "kind": "hot",
+            "where": "host A: node-a/secrets/op-node.env (OP_NODE_P2P_SEQUENCER_KEY); written by make keys to keys/unsafe_block_signer.json"
+          },
+          "can": [
+            "sign the unsafe blocks the sequencer gossips; every op-node accepts the signer that SystemConfig names"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "SystemConfigProxy",
+              "call": "unsafeBlockSigner()(address)"
+            }
+          ],
+          "rotate": "the owner sets the new signer in SystemConfig (setUnsafeBlockSigner), and host A's op-node gets the new key",
+          "revoke": "the same; blocks signed by the old key are refused once the change is read from L1",
+          "reaches": "users who act on the unsafe head, the public RPC's latest block: forged blocks are replaced once batches arrive",
+          "rank": 5
+        },
+        {
+          "id": "pouw-steward-4706599e",
+          "role": "PoUW steward (in use)",
+          "intentRoles": [],
+          "holder": "0xdC4f433282f00170610d80703b952A250B4cdF50",
+          "custody": {
+            "kind": "hot",
+            "where": "host E05, a key file of finchain-pouw outside the repository (finchain-pouw deployments/finchain-sepolia-r2b.json (rounds R2b, R3, I1, I2))"
+          },
+          "can": [
+            "admit an address or withdraw its admission, declare an operator, register a parameter version or a profile, bind a guard: each from a later epoch",
+            "pause and unpause recording at once",
+            "hand the stewardship on (transferStewardship, then acceptStewardship by the successor)"
+          ],
+          "reads": [
+            {
+              "layer": "l2",
+              "to": "0x4706599ee07452A4d102139411dA5796D6D8940f",
+              "call": "steward()(address)"
+            }
+          ],
+          "rotate": "transferStewardship(new) by the steward, acceptStewardship() by the new key",
+          "revoke": "only through the steward itself; the contracts have no owner above it. With the steward gone the versions in force keep running",
+          "reaches": "who is admitted and the rules of later epochs of that ledger; it cannot edit a receipt, a status, a total or an allocation, and the ledger holds no funds",
+          "rank": 6
+        },
+        {
+          "id": "pouw-steward-6681dc69",
+          "role": "PoUW steward (superseded)",
+          "intentRoles": [],
+          "holder": "0x6c3901B8865D97742166a88B953113D9418240AA",
+          "custody": {
+            "kind": "hot",
+            "where": "host E05, a key file of finchain-pouw outside the repository (finchain-pouw deployments/finchain-sepolia-r2.json (round R2, superseded by R2b))"
+          },
+          "can": [
+            "admit an address or withdraw its admission, declare an operator, register a parameter version or a profile, bind a guard: each from a later epoch",
+            "pause and unpause recording at once",
+            "hand the stewardship on (transferStewardship, then acceptStewardship by the successor)"
+          ],
+          "reads": [
+            {
+              "layer": "l2",
+              "to": "0x6681DC69737C434b774A89Bdcb6d5C0a6C900825",
+              "call": "steward()(address)"
+            }
+          ],
+          "rotate": "transferStewardship(new) by the steward, acceptStewardship() by the new key",
+          "revoke": "only through the steward itself; the contracts have no owner above it. With the steward gone the versions in force keep running",
+          "reaches": "who is admitted and the rules of later epochs of that ledger; it cannot edit a receipt, a status, a total or an allocation, and the ledger holds no funds",
+          "rank": 6
+        },
+        {
+          "id": "deployer",
+          "role": "deployer (no role)",
+          "intentRoles": [],
+          "holder": "0xA199250F15DCE1399288F967f8652A882B1947e9",
+          "custody": {
+            "kind": "hot",
+            "where": "host A: keys/deployer.json"
+          },
+          "can": [
+            "nothing on the chain's contracts; it pays make fund-roles and, on Finchain Sepolia, deployed the ERC-8004 registries before their ownership moved to the owner"
+          ],
+          "reads": [],
+          "rotate": "not needed: no contract names it",
+          "revoke": "not needed",
+          "reaches": "the ETH it holds",
+          "rank": 7
+        },
+        {
+          "id": "superchain-guardian",
+          "role": "guardian of the shared SuperchainConfig (not Finchain's)",
+          "intentRoles": [],
+          "holder": "0x7a50f00e8D05b95F98fE38d8BeE366a7324dCf7E",
+          "custody": {
+            "kind": "external",
+            "where": "OP Stack governance; Finchain is attached to the shared SuperchainConfig under standard-overrides (docs/governance.md)"
+          },
+          "can": [
+            "pause the portals of the chains attached to it, Finchain's included",
+            "set the respected game type of Finchain's AnchorStateRegistry"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "SuperchainConfig",
+              "call": "guardian()(address)"
+            },
+            {
+              "layer": "l1",
+              "to": "OptimismPortalProxy",
+              "call": "guardian()(address)"
+            }
+          ],
+          "rotate": "not Finchain's",
+          "revoke": "not Finchain's; a standalone deployment would remove the dependency (docs/governance.md)",
+          "reaches": "withdrawals of every asset bridged to the chain, by pause; not its state",
+          "rank": 0
+        }
+      ]
+    },
+    "mainnet": {
+      "chainId": 8454,
+      "l1ChainId": 1,
+      "chainDir": "chain/mainnet",
+      "keys": [
+        {
+          "id": "owner",
+          "role": "owner",
+          "intentRoles": [
+            "l1ProxyAdminOwner",
+            "l2ProxyAdminOwner",
+            "systemConfigOwner"
+          ],
+          "holder": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+          "custody": {
+            "kind": "cold",
+            "where": "the owner's own wallet, outside both hosts (docs/mainnet.md decision 4)"
+          },
+          "can": [
+            "upgrade every L1 proxy of the chain through its ProxyAdmin: OptimismPortal, the bridges, SystemConfig, DisputeGameFactory, AnchorStateRegistry, DelayedWETH",
+            "upgrade every L2 predeploy through the L2 ProxyAdmin, with an L2 transaction from its own account",
+            "set SystemConfig: the batcher, the unsafe-block signer, gas and fee parameters",
+            "set the dispute game implementations, their arguments (proposer and challenger included) and their initial bonds"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "OpChainProxyAdmin",
+              "call": "owner()(address)"
+            },
+            {
+              "layer": "l1",
+              "to": "SystemConfigProxy",
+              "call": "owner()(address)"
+            },
+            {
+              "layer": "l1",
+              "to": "DisputeGameFactoryProxy",
+              "call": "owner()(address)"
+            },
+            {
+              "layer": "l2",
+              "to": "0x4200000000000000000000000000000000000018",
+              "call": "owner()(address)"
+            }
+          ],
+          "rotate": "transferOwnership on each owned contract: the L1 ProxyAdmin, SystemConfig and DisputeGameFactory on L1, the L2 ProxyAdmin on L2; a contract left out keeps the old owner (decision 4 names the move to a Safe)",
+          "revoke": "none below it: the owner is the root; once its key is lost or forged, only a transfer signed by the same key moves the roles, and the shared guardian can pause the portal",
+          "reaches": "every asset bridged to the chain and every rule of the chain",
+          "rank": 1
+        },
+        {
+          "id": "proposer",
+          "role": "proposer of the permissioned game (type 1)",
+          "intentRoles": [
+            "proposer"
+          ],
+          "holder": "0x7c2b388303cEBAE84aD3448057e074f2b2A65bbB",
+          "custody": {
+            "kind": "hot",
+            "where": "host A: node-a/secrets.mainnet/op-proposer.env; written by make keys to keys/mainnet/proposer.json"
+          },
+          "can": [
+            "create dispute games of type 1, each proposing an output root, against its L1 bond"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "DisputeGameFactoryProxy",
+              "gameArgs": 1,
+              "field": "proposer"
+            }
+          ],
+          "rotate": "the owner sets new arguments for type 1 (DisputeGameFactory.setImplementation(1, implementation, args)) with the new proposer; games already created keep theirs",
+          "revoke": "the same; until then the challenger answers a false proposal within its clock",
+          "reaches": "withdrawals: a false output root that is not challenged in time can prove withdrawals of assets that were never deposited",
+          "rank": 2
+        },
+        {
+          "id": "challenger",
+          "role": "challenger of the permissioned game (type 1)",
+          "intentRoles": [
+            "challenger"
+          ],
+          "holder": "0xc666b76dAa39016bf4eeAa213deB58E612a92Dc7",
+          "custody": {
+            "kind": "hot",
+            "where": "host B: node-b/secrets.mainnet/op-challenger.env; written by make keys on host A to keys/mainnet/challenger.json and moved once in node-b-bundle.tar"
+          },
+          "can": [
+            "counter claims in games of type 1",
+            "resolve games and claim bonds"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "DisputeGameFactoryProxy",
+              "gameArgs": 1,
+              "field": "challenger"
+            }
+          ],
+          "rotate": "as the proposer: new arguments for type 1 from the owner",
+          "revoke": "the same",
+          "reaches": "the defence of withdrawals: a challenger that is down or forged lets a false proposal stand, or contests true ones and delays withdrawals; it holds the bonds it wins",
+          "rank": 3
+        },
+        {
+          "id": "batcher",
+          "role": "batcher",
+          "intentRoles": [
+            "batcher"
+          ],
+          "holder": "0xaEBc426e48370992437956C3EFbA4A8572397968",
+          "custody": {
+            "kind": "hot",
+            "where": "host A: node-a/secrets.mainnet/op-batcher.env; written by make keys to keys/mainnet/batcher.json"
+          },
+          "can": [
+            "post the batches from which every node derives the chain: the order and the content of L2 blocks, within the derivation rules"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "SystemConfigProxy",
+              "call": "batcherHash()(bytes32)",
+              "match": "bytes32-address"
+            }
+          ],
+          "rotate": "the owner sets the new batcher in SystemConfig (setBatcherHash); from that L1 block only the new key's batches count",
+          "revoke": "the same",
+          "reaches": "the chain's content and liveness: a forged batcher can censor or reorder transactions and halt the safe head; it cannot forge a user's signature; its own ETH is spent",
+          "rank": 4
+        },
+        {
+          "id": "unsafe-block-signer",
+          "role": "unsafe-block signer",
+          "intentRoles": [
+            "unsafeBlockSigner"
+          ],
+          "holder": "0x4Ba4b8d96d4d2b27e8b76079Aa83bB992230E38D",
+          "custody": {
+            "kind": "hot",
+            "where": "host A: node-a/secrets.mainnet/op-node.env (OP_NODE_P2P_SEQUENCER_KEY); written by make keys to keys/mainnet/unsafe_block_signer.json"
+          },
+          "can": [
+            "sign the unsafe blocks the sequencer gossips; every op-node accepts the signer that SystemConfig names"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "SystemConfigProxy",
+              "call": "unsafeBlockSigner()(address)"
+            }
+          ],
+          "rotate": "the owner sets the new signer in SystemConfig (setUnsafeBlockSigner), and host A's op-node gets the new key",
+          "revoke": "the same; blocks signed by the old key are refused once the change is read from L1",
+          "reaches": "users who act on the unsafe head, the public RPC's latest block: forged blocks are replaced once batches arrive",
+          "rank": 5
+        },
+        {
+          "id": "pouw-steward-ffad3a00",
+          "role": "PoUW steward (in use)",
+          "intentRoles": [],
+          "holder": "0xb03a3e587c4122dFdBB04626cd91A12EA5499885",
+          "custody": {
+            "kind": "hot",
+            "where": "host E05, a key file of finchain-pouw outside the repository (finchain-pouw mainnet phase 1, deployed 2026-12-05 (its manifest follows in finchain-pouw 0.3.9))"
+          },
+          "can": [
+            "admit an address or withdraw its admission, declare an operator, register a parameter version or a profile, bind a guard: each from a later epoch",
+            "pause and unpause recording at once",
+            "hand the stewardship on (transferStewardship, then acceptStewardship by the successor)"
+          ],
+          "reads": [
+            {
+              "layer": "l2",
+              "to": "0xfFad3a00EA6848A297699334894BCD381be3a2c0",
+              "call": "steward()(address)"
+            }
+          ],
+          "rotate": "transferStewardship(new) by the steward, acceptStewardship() by the new key",
+          "revoke": "only through the steward itself; the contracts have no owner above it. With the steward gone the versions in force keep running",
+          "reaches": "who is admitted and the rules of later epochs of that ledger; it cannot edit a receipt, a status, a total or an allocation, and the ledger holds no funds",
+          "rank": 6
+        },
+        {
+          "id": "deployer",
+          "role": "deployer (no role)",
+          "intentRoles": [],
+          "holder": "0xA562e36379c94880224D8005D003033e815FBe81",
+          "custody": {
+            "kind": "hot",
+            "where": "host A: keys/mainnet/deployer.json"
+          },
+          "can": [
+            "nothing on the chain's contracts; it pays make fund-roles and, on Finchain Sepolia, deployed the ERC-8004 registries before their ownership moved to the owner"
+          ],
+          "reads": [],
+          "rotate": "not needed: no contract names it",
+          "revoke": "not needed",
+          "reaches": "the ETH it holds",
+          "rank": 7
+        },
+        {
+          "id": "superchain-guardian",
+          "role": "guardian of the shared SuperchainConfig (not Finchain's)",
+          "intentRoles": [],
+          "holder": "0x09f7150D8c019BeF34450d6920f6B3608ceFdAf2",
+          "custody": {
+            "kind": "external",
+            "where": "OP Stack governance; Finchain is attached to the shared SuperchainConfig under standard-overrides (docs/governance.md)"
+          },
+          "can": [
+            "pause the portals of the chains attached to it, Finchain's included",
+            "set the respected game type of Finchain's AnchorStateRegistry"
+          ],
+          "reads": [
+            {
+              "layer": "l1",
+              "to": "SuperchainConfig",
+              "call": "guardian()(address)"
+            },
+            {
+              "layer": "l1",
+              "to": "OptimismPortalProxy",
+              "call": "guardian()(address)"
+            }
+          ],
+          "rotate": "not Finchain's",
+          "revoke": "not Finchain's; a standalone deployment would remove the dependency (docs/governance.md)",
+          "reaches": "withdrawals of every asset bridged to the chain, by pause; not its state",
+          "rank": 0
+        }
+      ]
+    }
+  }
+}

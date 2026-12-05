@@ -94,7 +94,10 @@ services:
       - --rollup.config=/chain/rollup.json
       - --sequencer.enabled=true
       - --sequencer.stopped=false
-      - --sequencer.max-safe-lag=3600
+      # how far, in L2 blocks, the unsafe head may run ahead of the safe head before the sequencer stops building;
+      # the profile's SEQUENCER_MAX_SAFE_LAG, 3600 (two hours) when it sets none. Taken when op-node is recreated
+      # (`make sequencer-a`, docs/runbook.md section 10.1)
+      - --sequencer.max-safe-lag=${SEQUENCER_MAX_SAFE_LAG:-3600}
       - --sequencer.l1-confs=4
       - --verifier.l1-confs=4
       - --p2p.listen.ip=0.0.0.0

@@ -1,0 +1,20 @@
+# Host B: the execution client's devp2p port on the private network, so that host A's op-reth can
+# connect to it as a trusted peer (docs/networking.md, "Execution-client peering").
+#
+# Why. Both execution clients run with --disable-discovery and, without this file, have no peer. op-node
+# fills a hole in the chain of unsafe blocks by handing the block after it to the execution client, which
+# fetches the missing blocks from its devp2p peers; with no peer the hole stays until the blocks come from
+# L1 with the next batch, about an hour on mainnet. Finchain mainnet had such a hole on host B after the
+# recovery of 2026-12-04 (docs/mainnet.md section 5): blocks that had been built more than 60 seconds
+# before they were gossiped are refused by every op-node, and blocks 695672 to 695900 stayed missing on
+# B until the next batch.
+#
+# Applied by the Makefile for a chain whose node-b/.env.<chain> sets B_RETH_P2P_BIND_IP (and nothing for one
+# that does not, so Finchain Sepolia's stack is not touched). B_RETH_P2P_BIND_IP is host B's private
+# (tailnet) address, which host A can reach; never a public address: the port is not meant for strangers.
+# Taking effect recreates op-reth on host B alone: `make reth-p2p-b CHAIN=<name> PROFILE=<name>`.
+
+services:
+  op-reth:
+    ports:
+      - "${B_RETH_P2P_BIND_IP:?set B_RETH_P2P_BIND_IP in node-b/.env.<chain>}:${B_RETH_P2P_PORT:-30303}:30303/tcp"   # devp2p, private

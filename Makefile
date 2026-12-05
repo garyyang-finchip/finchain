@@ -27,13 +27,18 @@ ENV_COMMON  := --env-file $(ROOT)/versions.lock --env-file $(ROOT)/profiles/$(PR
 B_SCALE     := $(if $(filter sepolia,$(CHAIN)),,--scale caddy=0)
 COMPOSE_ENV := CHAIN_OUT=$(CHAIN_DIR)/out SECRETS_DIR=./secrets$(SUFFIX)
 COMPOSE_A   := $(COMPOSE_ENV) docker compose -p $(STACK)-a -f $(ROOT)/node-a/docker-compose.yml $(ENV_COMMON) --env-file $(ROOT)/node-a/.env$(SUFFIX)
-# KONA=1 adds the cannon-kona trace type to host B's challenger (node-b/docker-compose.kona.yml; M4 K4)
-COMPOSE_B   := $(COMPOSE_ENV) docker compose -p $(STACK)-b -f $(ROOT)/node-b/docker-compose.yml $(if $(KONA),-f $(ROOT)/node-b/docker-compose.kona.yml,) $(ENV_COMMON) --env-file $(ROOT)/node-b/.env$(SUFFIX)
+# KONA=1 adds the cannon-kona trace type to host B's challenger (node-b/docker-compose.kona.yml; M4 K4).
+# A chain whose node-b/.env<suffix> sets B_RETH_P2P_BIND_IP also gets node-b/docker-compose.reth-p2p.yml: op-reth's
+# devp2p port on host B's private address, for host A's op-reth to peer with (docs/networking.md). A chain that does
+# not set it, Finchain Sepolia today, keeps the configuration it runs with.
+RETH_P2P_B  := $(shell grep -sE '^B_RETH_P2P_BIND_IP=.+' $(ROOT)/node-b/.env$(SUFFIX))
+COMPOSE_B   := $(COMPOSE_ENV) docker compose -p $(STACK)-b -f $(ROOT)/node-b/docker-compose.yml $(if $(KONA),-f $(ROOT)/node-b/docker-compose.kona.yml,) $(if $(RETH_P2P_B),-f $(ROOT)/node-b/docker-compose.reth-p2p.yml,) $(ENV_COMMON) --env-file $(ROOT)/node-b/.env$(SUFFIX)
 
 .PHONY: help init-env preflight-a preflight-b op-deployer keys secrets-a secrets-b bundle-b install-bundle-b \
         chain-id-check l1-probe intent funding-table deploy-l1 deploy-l1-calldata export verify-onchain lock fund-roles \
         up-a down-a restart-a logs-a up-b down-b restart-b logs-b status-a status-b peers-a peers-b \
-        batcher-a batcher-stop-a proposer-a fee-tuning-a fee-tuning-b recover-mode-a \
+        batcher-a batcher-stop-a proposer-a sequencer-a fee-tuning-a fee-tuning-b recover-mode-a \
+        reth-p2p-b reth-enode-b reth-peer-a key-inventory \
         compare rebuild-b deposit set-init-bond deploy-8004 build-8004 l2-send verify-world \
         evm-acceptance verify-evm foga-isolation world-manifest fee-lines withdraw games k4-readiness k4-create-game kona-configs kona-check prestate kona-host run-trace l1-header devnet lint
 
@@ -110,9 +115,13 @@ batcher-stop-a: ## Stop host A's op-batcher alone: no batch is sent and nothing 
 proposer-a: ## Recreate host A's op-proposer alone with PROFILE and its -extra.env; every other service keeps running
 	@: $(call need-profile)
 	@$(COMPOSE_A) up -d --force-recreate --no-deps op-proposer
-fee-tuning-a: ## Write PROFILE's priority-fee floors into host A's op-batcher-extra.env and op-proposer-extra.env (nothing is restarted)
+sequencer-a: ## Recreate host A's op-node, the sequencer, alone with PROFILE (e.g. its SEQUENCER_MAX_SAFE_LAG); blocks pause while it restarts and recover mode ends; asks for confirmation (YES=1 skips)
 	@: $(call need-profile)
-	@PROFILE=$(PROFILE) bash $(ROOT)/scripts/fee-tuning.sh a
+	@if [ "$${YES:-0}" != 1 ]; then read -r -p "Recreate host A's op-node, the sequencer of CHAIN=$(CHAIN), with profile $(PROFILE)? Blocks pause while it restarts. [yes/NO] " a; [ "$$a" = yes ] || { echo "aborted; nothing was changed"; exit 1; }; fi
+	@$(COMPOSE_A) up -d --force-recreate --no-deps op-node
+fee-tuning-a: ## Write PROFILE's priority-fee floors into host A's op-batcher-extra.env and op-proposer-extra.env, and the batcher's base-fee cap (CAP=<gwei> for this run, CAP=0 lifts it; nothing is restarted)
+	@: $(call need-profile)
+	@PROFILE=$(PROFILE) BATCHER_CAP="$(CAP)" bash $(ROOT)/scripts/fee-tuning.sh a
 fee-tuning-b: ## Write PROFILE's priority-fee floor into host B's op-challenger-extra.env (nothing is restarted)
 	@: $(call need-profile)
 	@PROFILE=$(PROFILE) bash $(ROOT)/scripts/fee-tuning.sh b
@@ -127,6 +136,14 @@ down-b: ## Stop host B stack (data kept)
 	@$(COMPOSE_B) down
 restart-b: ## Recreate host B containers with current env (SVC=op-challenger: that service alone, the others keep running)
 	@$(COMPOSE_B) up -d --force-recreate $(if $(SVC),--no-deps $(SVC),$(B_SCALE))
+reth-p2p-b: ## Recreate host B's op-reth alone with its devp2p port on B_RETH_P2P_BIND_IP (node-b/.env<suffix>); the public RPC pauses while it restarts (docs/networking.md)
+	@: $(call need-profile)
+	@$(if $(RETH_P2P_B),,$(error CHAIN=$(CHAIN): set B_RETH_P2P_BIND_IP (host B's private address) and B_RETH_P2P_PORT in node-b/.env$(SUFFIX) first))
+	@$(COMPOSE_B) up -d --force-recreate --no-deps op-reth
+reth-enode-b: ## On host B: print the enode of this chain's op-reth at B_RETH_P2P_BIND_IP:B_RETH_P2P_PORT, for make reth-peer-a (no key is printed)
+	@bash $(ROOT)/scripts/reth-peer.sh enode-b
+reth-peer-a: ## On host A: add host B's op-reth as a trusted peer of A's op-reth (ENODE=enode://...; without ENODE, the enodes recorded before) and wait for the connection
+	@bash $(ROOT)/scripts/reth-peer.sh peer-a $(ENODE)
 logs-b: ## Follow host B logs (SVC=op-challenger optional)
 	@$(COMPOSE_B) logs -f --tail=200 $(SVC)
 
@@ -139,8 +156,10 @@ peers-a: ## Print host A peer id / multiaddr (PEER=... to connect)
 peers-b: ## Print host B peer id / multiaddr (PEER=... to connect)
 	@bash $(ROOT)/scripts/peers.sh b $(PEER)
 
-compare: ## Compare A and B at a height/tag: RPC_A=... RPC_B=... AT=finalized
-	@bash $(ROOT)/scripts/compare-heads.sh $(RPC_A) $(RPC_B) $(AT) $(NODE_A) $(NODE_B)
+compare: ## Compare A and B at a height/tag: RPC_A=... RPC_B=... AT=finalized (NODE_A=... NODE_B=... op-node RPCs, each optional)
+	@RPC_A="$(RPC_A)" RPC_B="$(RPC_B)" AT="$(AT)" NODE_A="$(NODE_A)" NODE_B="$(NODE_B)" bash $(ROOT)/scripts/compare-heads.sh
+key-inventory: ## Read who holds each key with authority over CHAIN, on L1 and L2, against the deployment record and manifests/key-inventory.json (read-only; BLOCK=... optional)
+	@bash $(ROOT)/scripts/key-inventory.sh $(BLOCK)
 rebuild-b: ## On host B: wipe and rebuild from L1 only, then compare (TARGET=height REF=rpc)
 	@bash $(ROOT)/scripts/rebuild-from-l1.sh $(TARGET) $(REF) $(PROFILE)
 deposit: ## Bridge ETH into L2 via OptimismPortal: AMOUNT=0.5 ROLE=deployer L2_RPC=http://...
@@ -196,6 +215,7 @@ lint: ## Static checks: shellcheck, compose config, JSON/YAML validity
 	@cd $(ROOT)/node-a && docker compose $(ENV_COMMON) --env-file .env.example config -q
 	@cd $(ROOT)/node-b && docker compose $(ENV_COMMON) --env-file .env.example config -q
 	@cd $(ROOT)/node-b && docker compose -f docker-compose.yml -f docker-compose.kona.yml $(ENV_COMMON) --env-file .env.example config -q
+	@cd $(ROOT)/node-b && B_RETH_P2P_BIND_IP=127.0.0.1 docker compose -f docker-compose.yml -f docker-compose.reth-p2p.yml $(ENV_COMMON) --env-file .env.example config -q
 	@cd $(ROOT)/drill/devnet && docker compose --env-file $(ROOT)/versions.lock --env-file devnet.env config -q
 	@for f in $(ROOT)/manifests/*.json $(ROOT)/registry/*.json; do jq empty $$f || exit 1; done
 	@echo "lint passed"
