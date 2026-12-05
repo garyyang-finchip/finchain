@@ -1,5 +1,5 @@
 #!/bin/bash
-# Finchain verifier node in one command, on a Mac (OrbStack or Docker Desktop) or on Linux (Docker Engine).
+# Finchain verifier node in one command, on a Mac (Colima, node/README.md) or on Linux (Docker Engine).
 #
 #   curl -fsSL https://raw.githubusercontent.com/garyyang-finchip/finchain/main/node/join.sh -o join.sh
 #   bash join.sh mainnet            install or upgrade, then start (sepolia for Finchain Sepolia)
@@ -70,9 +70,9 @@ esac
 # 1. the machine
 for c in curl tar openssl sed; do command -v "$c" >/dev/null || die "the command $c is missing"; done
 if ! command -v docker >/dev/null || ! docker compose version >/dev/null 2>&1; then
-  die "Docker is missing. Mac: install OrbStack (https://orbstack.dev) and open it once. Linux: Docker Engine with the compose plugin."
+  die "Docker is missing. Mac: Colima, as in node/README.md (brew install colima docker docker-compose). Linux: Docker Engine with the compose plugin."
 fi
-docker info >/dev/null 2>&1 || die "Docker does not answer: open OrbStack (Mac); Linux: start docker, and let this user use it (sudo usermod -aG docker \$USER, log in again)"
+docker info >/dev/null 2>&1 || die "Docker does not answer. Mac: colima start. Linux: start docker, and let this user use it (sudo usermod -aG docker \$USER, log in again)"
 if [ "$(uname)" = Darwin ] && pmset -g 2>/dev/null | grep -Eq '^ *sleep +[1-9]'; then
   say "WARNING: this Mac goes to sleep and a sleeping node falls behind. Once: sudo pmset -a sleep 0 disablesleep 1"
 fi
