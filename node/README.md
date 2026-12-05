@@ -68,7 +68,8 @@ Machines outside the private network leave `PEER_HOSTS` out.
 bash join.sh mainnet status
 ```
 
-The node first derives the whole chain from Ethereum, which takes hours. `status` prints the node's
+The node first derives the whole chain from Ethereum: hours with an endpoint of your own, a day or
+two on the free public endpoints, which answer a node in a hurry with `429` and slow it down. `status` prints the node's
 unsafe, safe and finalized heads beside the public chain's, and then one verdict:
 
 | Verdict | Meaning |

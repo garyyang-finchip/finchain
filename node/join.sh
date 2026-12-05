@@ -146,4 +146,4 @@ EOF
 # 5. start, or recreate what changed
 compose up -d
 say "Finchain $CHAIN verifier started (project $PROJECT; RPC http://127.0.0.1:$RPC_PORT)."
-say "It derives the chain from Ethereum first, which takes hours. Check with: bash join.sh $CHAIN status"
+say "It derives the chain from Ethereum first: hours, or a day or two on the free public endpoints. Check with: bash join.sh $CHAIN status"
