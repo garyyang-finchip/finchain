@@ -30,11 +30,19 @@ if [ "$CHAIN" = docker ]; then
   if [ ! -f ~/.docker/config.json ]; then
     printf '{"cliPluginsExtraDirs": ["%s/lib/docker/cli-plugins"]}\n' "$(brew --prefix)" > ~/.docker/config.json
   elif ! grep -q cliPluginsExtraDirs ~/.docker/config.json; then
-    echo "add \"cliPluginsExtraDirs\": [\"$(brew --prefix)/lib/docker/cli-plugins\"] to ~/.docker/config.json, then run this again"; exit 1
+    echo "$HOME/.docker/config.json was left by another Docker program. Uninstall that program, move the folder aside"
+    echo "(mv ~/.docker ~/.docker.old), then run this again."; exit 1
   fi
   colima status >/dev/null 2>&1 || colima start --cpu 4 --memory 8 --disk 200 --vm-type vz
   brew services start colima
+  # The Docker command reaches Colima through the context "colima". Colima makes it when it starts; when the
+  # service starts Colima the context can be missing for a while, so it is made here if needed and selected.
+  sock="$HOME/.colima/default/docker.sock"
+  for _ in $(seq 1 24); do [ -S "$sock" ] && break; sleep 5; done
+  docker context inspect colima >/dev/null 2>&1 || docker context create colima --docker "host=unix://$sock" >/dev/null
+  docker context use colima >/dev/null
   sudo pmset -a sleep 0 disablesleep 1
+  docker info >/dev/null 2>&1 || { echo "Docker does not answer yet: wait a minute, then run this again."; exit 1; }
   docker compose version && echo "Docker is ready. Next: bash join.sh mainnet"
   exit 0
 fi

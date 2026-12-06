@@ -31,8 +31,11 @@ bash join.sh docker
 It installs Homebrew if missing, then Colima, the Docker command line and Compose
 (`brew install colima docker docker-compose`), starts Colima, a small Linux virtual machine with the
 Docker Engine in it (`colima start --cpu 4 --memory 8 --disk 200 --vm-type vz`), registers it to start
-again at login (`brew services start colima`), keeps the Mac awake (`pmset`) and ends with
-`docker compose version`. A Mac that logs in by itself after a restart brings the node back.
+again at login (`brew services start colima`), selects the Docker context `colima`, making it if
+Colima has not yet, keeps the Mac awake (`pmset`) and ends with `docker compose version`. A Mac
+that logs in by itself after a restart brings the node back. A Mac that had another Docker program
+keeps that program's `~/.docker/config.json`; the script stops then and asks for the program to be
+uninstalled and the folder moved aside (`mv ~/.docker ~/.docker.old`).
 
 ## Install and start
 
