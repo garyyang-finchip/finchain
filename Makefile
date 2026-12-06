@@ -36,7 +36,7 @@ COMPOSE_B   := $(COMPOSE_ENV) docker compose -p $(STACK)-b -f $(ROOT)/node-b/doc
 
 .PHONY: help init-env preflight-a preflight-b op-deployer keys secrets-a secrets-b bundle-b install-bundle-b \
         chain-id-check l1-probe intent funding-table deploy-l1 deploy-l1-calldata export verify-onchain lock fund-roles \
-        up-a down-a restart-a logs-a up-b down-b restart-b logs-b status-a status-b peers-a peers-b \
+        up-a down-a restart-a pull-a config-check-a serve-a logs-a up-b down-b restart-b logs-b status-a status-b peers-a peers-b \
         batcher-a batcher-stop-a proposer-a sequencer-a fee-tuning-a fee-tuning-b recover-mode-a \
         reth-p2p-b reth-enode-b reth-peer-a key-inventory \
         compare rebuild-b deposit set-init-bond deploy-8004 build-8004 l2-send verify-world \
@@ -97,12 +97,24 @@ verify-onchain: ## Snapshot the live L1 configuration at a fixed block (BLOCK=..
 lock: ## Freeze versions.lock to image digests (after preflight on both hosts)
 	@bash $(ROOT)/scripts/lock-images.sh
 
-up-a: ## Start host A stack (PROFILE=steady|demo|lowcost; recreates only the services whose parameters changed)
+up-a: ## Start host A stack (PROFILE=steady|demo|lowcost, PROFILE=<chain> for a second chain; recreates only the services whose parameters changed)
+	@: $(call need-profile)
 	@$(COMPOSE_A) up -d
 down-a: ## Stop host A stack (data kept)
 	@$(COMPOSE_A) down
 restart-a: ## Recreate host A containers with current env (e.g. after editing P2P_STATIC_PEERS)
+	@: $(call need-profile)
 	@$(COMPOSE_A) up -d --force-recreate
+pull-a: ## Pull host A's images for CHAIN into the current Docker context; no container is touched
+	@$(COMPOSE_A) pull
+config-check-a: ## For each host A service: would up-a with this PROFILE start it as it runs now (same) or recreate it (DIFFERS)? Nothing is touched
+	@$(COMPOSE_A) config --hash='*' | while read -r svc hash; do \
+	  run=$$(docker inspect -f '{{index .Config.Labels "com.docker.compose.config-hash"}}' $(STACK)-a-$$svc-1 2>/dev/null || true); \
+	  if [ -z "$$run" ]; then echo "  $$svc: no such container in this Docker context"; \
+	  elif [ "$$run" = "$$hash" ]; then echo "  $$svc: same"; \
+	  else echo "  $$svc: DIFFERS - up-a would recreate it"; fi; done
+serve-a: ## With A_PUBLISH_IP set: publish host A's RPC and op-node RPC ports on its tailnet address with tailscale serve (OFF=1 removes them; docs/networking.md)
+	@bash $(ROOT)/scripts/serve-a.sh $(if $(OFF),off,on)
 # The targets below recreate one service or change the sequencer's mode. On a second chain they refuse to run
 # with the Makefile's default profile: `make batcher-a CHAIN=mainnet` without PROFILE=mainnet would start the
 # batcher with the steady profile's 15-block channels, thirty times the L1 spend (docs/runbook.md section 10).
@@ -213,6 +225,7 @@ devnet-%:
 lint: ## Static checks: shellcheck, compose config, JSON/YAML validity
 	@shellcheck -x $(ROOT)/scripts/*.sh $(ROOT)/drill/*.sh $(ROOT)/drill/devnet/*.sh
 	@cd $(ROOT)/node-a && docker compose $(ENV_COMMON) --env-file .env.example config -q
+	@cd $(ROOT)/node-a && A_PUBLISH_IP=127.0.0.1 docker compose $(ENV_COMMON) --env-file .env.example config -q
 	@cd $(ROOT)/node-b && docker compose $(ENV_COMMON) --env-file .env.example config -q
 	@cd $(ROOT)/node-b && docker compose -f docker-compose.yml -f docker-compose.kona.yml $(ENV_COMMON) --env-file .env.example config -q
 	@cd $(ROOT)/node-b && B_RETH_P2P_BIND_IP=127.0.0.1 docker compose -f docker-compose.yml -f docker-compose.reth-p2p.yml $(ENV_COMMON) --env-file .env.example config -q

@@ -22,7 +22,7 @@ AENV="$(host_env a)"; [ -f "$AENV" ] || die "node-a/.env$ENV_SUFFIX not found: t
 envval() { grep -E "^$2=" "$1" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"' || true; }
 L1="$(envval "$AENV" L1_RPC_URL)"; [ -n "$L1" ] || L1="${L1_RPC_URL:?}"
 L1_LABEL="$(rpc_label "$L1")"
-bind_ip="$(envval "$AENV" A_BIND_IP)"; node_port="$(envval "$AENV" A_NODE_RPC_PORT)"
+bind_ip="$(envval "$AENV" A_PUBLISH_IP)"; [ -n "$bind_ip" ] || bind_ip="$(envval "$AENV" A_BIND_IP)"; node_port="$(envval "$AENV" A_NODE_RPC_PORT)"
 NODE="http://${bind_ip:-127.0.0.1}:${node_port:-8547}"
 SECRETS="$(secrets_dir a)/op-proposer.env"; [ -s "$SECRETS" ] || die "proposer key file not found: $SECRETS"
 ADDRS="$CHAIN_DIR/out/l1-addresses.json"; DGF="$(jq -r .DisputeGameFactoryProxy "$ADDRS")"; ASR="$(jq -r .AnchorStateRegistryProxy "$ADDRS")"

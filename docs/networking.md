@@ -97,6 +97,17 @@ are not changed by any of this: their env files do not set `B_RETH_P2P_BIND_IP`.
 Docker-published ports bypass host firewalls such as ufw; the compose files therefore bind
 private services to `${A_BIND_IP}` / `${B_BIND_IP}` instead of relying on a firewall.
 
+A Docker runtime in a virtual machine may be unable to bind a container port to the host's tailnet
+address: Colima on macOS refuses it with "cannot assign requested address". Host A on such a runtime
+sets `A_PUBLISH_IP=127.0.0.1` in `node-a/.env.<chain>`, so that its private ports bind the loopback
+address, and `make serve-a` has tailscale serve publish the two ports others reach - the RPC port
+host B forwards transactions to and the op-node RPC port - on the tailnet address, passing each
+connection to the loopback address. The scripts reach A's ports at `A_PUBLISH_IP` when it is set.
+The p2p port is published on every interface, as before. To move a running host A to such a runtime,
+`make pull-a` fetches the images there, `make config-check-a` shows that `up-a` would start each
+service as it runs now, `scripts/move-volume.sh` copies each volume of the stopped stack under its
+own name and counts both sides, and `make up-a` with the runtime's Docker context starts the stack.
+
 ## DNS (finchain.one)
 
 | Record | Target | Purpose |

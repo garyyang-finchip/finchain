@@ -13,11 +13,11 @@ require_cmd jq curl
 
 host="${1:?a|b}"
 case "$host" in
-  a) load_env "$(host_env a)"; bind="${A_BIND_IP}"; node_port="${A_NODE_RPC_PORT:-8547}"; p2p_port="${A_P2P_PORT:-9222}" ;;
-  b) load_env "$(host_env b)"; bind="${B_BIND_IP}"; node_port="${B_NODE_RPC_PORT:-8547}"; p2p_port="${B_P2P_PORT:-9222}" ;;
+  a) load_env "$(host_env a)"; bind="${A_BIND_IP}"; local_ip="${A_PUBLISH_IP:-$A_BIND_IP}"; node_port="${A_NODE_RPC_PORT:-8547}"; p2p_port="${A_P2P_PORT:-9222}" ;;
+  b) load_env "$(host_env b)"; bind="${B_BIND_IP}"; local_ip="${B_BIND_IP}"; node_port="${B_NODE_RPC_PORT:-8547}"; p2p_port="${B_P2P_PORT:-9222}" ;;
   *) die "usage: peers.sh <a|b> [peer-multiaddr]" ;;
 esac
-node="http://${bind}:${node_port}"
+node="http://${local_ip}:${node_port}"
 
 self="$(rpc "$node" opp2p_self)"
 peer_id="$(echo "$self" | jq -r '.result.peerID')"

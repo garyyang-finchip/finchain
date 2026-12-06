@@ -11,7 +11,7 @@ host="${1:?a|b}"; PROFILE="${2:-demo}"
 load_standard_env
 load_env "$(host_env "$host")"
 
-if [ "$host" = a ]; then bind="${A_BIND_IP}"; rpc_port="${A_RPC_PORT:-8545}"; node_port="${A_NODE_RPC_PORT:-8547}"
+if [ "$host" = a ]; then bind="${A_PUBLISH_IP:-$A_BIND_IP}"; rpc_port="${A_RPC_PORT:-8545}"; node_port="${A_NODE_RPC_PORT:-8547}"
 else bind="${B_BIND_IP}"; rpc_port="${B_RPC_PORT:-8545}"; node_port="${B_NODE_RPC_PORT:-8547}"; fi
 L2="http://${bind}:${rpc_port}"; NODE="http://${bind}:${node_port}"
 

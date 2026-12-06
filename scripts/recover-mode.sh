@@ -19,7 +19,7 @@ mode="${1:?on|off}"
 case "$mode" in on) value=true ;; off) value=false ;; *) die "usage: recover-mode.sh <on|off>" ;; esac
 load_standard_env
 load_env "$(host_env a)"
-NODE="http://${A_BIND_IP}:${A_NODE_RPC_PORT:-8547}"
+NODE="http://${A_PUBLISH_IP:-$A_BIND_IP}:${A_NODE_RPC_PORT:-8547}"
 
 heads() {
   rpc "$NODE" optimism_syncStatus | jq -r '.result

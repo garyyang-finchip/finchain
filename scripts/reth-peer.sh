@@ -63,7 +63,7 @@ case "$mode" in
 
   peer-a)
     load_env "$(host_env a)"
-    url="http://${A_BIND_IP:?A_BIND_IP not set in node-a/.env$ENV_SUFFIX}:${A_RPC_PORT:-8545}"
+    url="http://${A_PUBLISH_IP:-${A_BIND_IP:?A_BIND_IP not set in node-a/.env$ENV_SUFFIX}}:${A_RPC_PORT:-8545}"
     dir="$(secrets_dir a)"
     [ -d "$dir" ] || die "$dir does not exist: the secrets of host A for CHAIN=$CHAIN are not on this machine"
     file="$dir/reth-peers.txt"
