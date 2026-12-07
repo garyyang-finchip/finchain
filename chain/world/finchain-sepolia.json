@@ -5,7 +5,7 @@
   "network": "finchain-sepolia",
   "chainId": 85422,
   "mode": "deployed",
-  "bundleHash": "0xc01f2099206e968ac207672b375b6bc30f205fe3fdc668dd1e163a659b0d89e8",
+  "bundleHash": "0xea370dfc794827c4378b7fc4e178fbc8d69beade21ae914d84e25227979a82f1",
   "batch": "2026-11-13T02:37:27.771Z",
   "forkSourceBlock": null,
   "deployer": "0x82FAA8878a94788379973A843F314AB4b5F60471",
@@ -548,6 +548,323 @@
         "0x2Bb91282D6E8B2Fd1a6f82d76fD0226086E39e42"
       ],
       "note": "FOGA's identity predicate verifier (ERC-8489 kind 7): the subject's account owns an ERC-8004 identity in the world's registry and its ERC-8434 anchor is ACTIVE"
+    },
+    "8501/GEOFRegistry": {
+      "address": "0xEBEE3bb6C9CDF31E34C22836F8099EE1C2dD9Cb4",
+      "bundleKey": "geo-framework:GEOFRegistry",
+      "txHash": "0x6630e409e852f3a086722211a06ab737838664191ea93f97a37e24f0d44bb622",
+      "block": 816277,
+      "args": [],
+      "note": "Generative Engine Optimization Framework registry (no constructor arguments; clock mode=timestamp)"
+    },
+    "8506/AITORecords": {
+      "address": "0x65b82A37b7489C4B421018D7e1d1DADb6DCd0D45",
+      "bundleKey": "ai-inference-token:AITORecords",
+      "txHash": "0x21349350a8825aefde6401ec695aa0b8cbf2b5c09c553fd47091d47eda2f8f67",
+      "block": 816338,
+      "args": [],
+      "note": "AITO supplier records (no constructor arguments)"
+    },
+    "8506/AITOLedger": {
+      "address": "0x5667c3167a537D6302476E6E087Ad4C5705011e5",
+      "bundleKey": "ai-inference-token:AITOLedger",
+      "txHash": "0x6afcdd885df426788f0bd3e573702c485b9aa8122081821e91fa95025d487762",
+      "block": 816405,
+      "args": [],
+      "note": "AITO reference ledger: series, issuance, holds and claims (stock-quota shape; EIP-712 domain AITO/1)"
+    },
+    "8507/AAFRegistry": {
+      "address": "0xDeE34C39B70D01014bf3f32543184826089074eB",
+      "bundleKey": "agent-allowlist-framework:AAFRegistry",
+      "txHash": "0xc25c7974e0e960fc0f95f84c7e1826d27e23f45fd1042f974e6eead18726d8c4",
+      "block": 816465,
+      "args": [],
+      "note": "AAF list registry (no constructor arguments)"
+    },
+    "8507/AAFGuard": {
+      "address": "0x97FB83A8b1637726e7A3B0544d713386B9F022d5",
+      "bundleKey": "agent-allowlist-framework:AAFGuard",
+      "txHash": "0xf23066ac202ec944e6929964632d8c357c3e687e0d51a14bc241e856cd49315a",
+      "block": 816524,
+      "args": [],
+      "note": "AAF guard: adopt, amend, assess, enforce, admissionOf (no constructor arguments)"
+    },
+    "8507/AAFBoundAnchorRelation": {
+      "address": "0x78ABebD6848bf0d934AE163B2b47b720b5A61C67",
+      "bundleKey": "agent-allowlist-framework:AAFBoundAnchorRelation",
+      "txHash": "0x2170ee1e2b6670d3f3fa2c8c261931fbf7e699e5a577e68cb6ab3eba6efe89aa",
+      "block": 816597,
+      "args": [
+        "0x2Bb91282D6E8B2Fd1a6f82d76fD0226086E39e42"
+      ],
+      "note": "relation source: the anchor bound to an agent identity, over the world's ERC-8434 AIDRegistry (on Sepolia the upstream instance is bound to AAF's own fixture registry)"
+    },
+    "8523/ACCFManifestLib": {
+      "address": "0x3E3e96e7E8239954b097Aaa57Ea03f6Ab54A0982",
+      "bundleKey": "ai-cell-completeness:ACCFManifestLib",
+      "txHash": "0x7f3c8e84c940e4495b2df06bbf137b2c96183ba49a51874aa75d793dff514cb6",
+      "block": 816657,
+      "args": [],
+      "note": "external library (manifest roots, dependency closures, digests)"
+    },
+    "8523/ACCFGrantLib": {
+      "address": "0x9534513Fe84C5B9af7aFA0eBd73B4098F96D5e48",
+      "bundleKey": "ai-cell-completeness:ACCFGrantLib",
+      "txHash": "0x7cdca0cb3c1c4c1f5c998bb1d70c1a07df079eef57b9b1a5af4274e28e9c09a2",
+      "block": 816718,
+      "args": [],
+      "note": "external library (operator grants)"
+    },
+    "8523/ACCFUnitRegistry": {
+      "address": "0x64E893039829BFFedde7286c8c0c1745F5e1362E",
+      "bundleKey": "ai-cell-completeness:ACCFUnitRegistry",
+      "txHash": "0x3c34ad5477daff3fc58bef49d7502dea9b1c844669193b4e3a11501ae1b33274",
+      "block": 816773,
+      "args": [],
+      "libraries": {
+        "ACCFGrantLib": "0x9534513Fe84C5B9af7aFA0eBd73B4098F96D5e48",
+        "ACCFManifestLib": "0x3E3e96e7E8239954b097Aaa57Ea03f6Ab54A0982"
+      },
+      "note": "ACCF unit registry: descriptors, manifests, membership, control, succession; links ACCFManifestLib and ACCFGrantLib; clock mode=timestamp"
+    },
+    "8523/ACCFProfileRegistry": {
+      "address": "0xaee2f756b8384954cfB04ad2C6908EB34E44Dc61",
+      "bundleKey": "ai-cell-completeness:ACCFProfileRegistry",
+      "txHash": "0x9f6208907ed5a4015b63463dd12bbc918bc55ec92f37e86a3ff3a150af0cbffe",
+      "block": 816825,
+      "args": [],
+      "note": "ACCF profile registry (no constructor arguments)"
+    },
+    "8523/ACCFStatementRegistry": {
+      "address": "0x8012A9024dDb983416095EA44E4e482735c56C78",
+      "bundleKey": "ai-cell-completeness:ACCFStatementRegistry",
+      "txHash": "0x7fad8403a2ac7ab8c25d9b411ea69f73f88db21fc57b17c4fec3846644844cfa",
+      "block": 816880,
+      "args": [
+        "0x64E893039829BFFedde7286c8c0c1745F5e1362E",
+        "0xaee2f756b8384954cfB04ad2C6908EB34E44Dc61"
+      ],
+      "note": "ACCF statement registry over the world's unit and profile registries; clock mode=timestamp"
+    },
+    "8523/ACCFAdapter8419": {
+      "address": "0x8C58086E1e49df924CE487A0280E5962657f363e",
+      "bundleKey": "ai-cell-completeness:ACCFAdapter8419",
+      "txHash": "0x2d21166525b5beaf4ecc4554c7b4216342c9fb5cb19a123c5973daaaf04e14fb",
+      "block": 816947,
+      "args": [],
+      "note": "evidence adapter: one ERC-8419 assertion"
+    },
+    "8523/ACCFAdapter8468": {
+      "address": "0x7A2C58352cD18E7839f220ef0e1341Bb662498CD",
+      "bundleKey": "ai-cell-completeness:ACCFAdapter8468",
+      "txHash": "0x4dfb97b76a30711983c4160d929cfca2f9b889cf7b527dd8aeadc0f42d52ca96",
+      "block": 817013,
+      "args": [],
+      "note": "evidence adapter: one ERC-8468 binding"
+    },
+    "8523/ACCFAdapter8490": {
+      "address": "0x834e14D615d837Df8a9D009b8FaAe496Be7aC11C",
+      "bundleKey": "ai-cell-completeness:ACCFAdapter8490",
+      "txHash": "0x39c8720af804935e6f6308a85e714eef3e41158371de6fda63b90032bc4d7ca9",
+      "block": 817084,
+      "args": [],
+      "note": "evidence adapter: an ERC-8490 maintenance state"
+    },
+    "8525/FHEIFRegistry": {
+      "address": "0x586E231e0Ea04aFBb2Aceb8F55e5816Aff254aEC",
+      "bundleKey": "fhe-interaction-framework:FHEIFRegistry",
+      "txHash": "0xf61933c0c2248b6ca6c881009dfe2b09a290eb498a5a0571b22eca7bfa5f4d15",
+      "block": 817145,
+      "args": [],
+      "note": "FHE-IF registry: evaluation profiles and keys (no constructor arguments)"
+    },
+    "8525/FHEIFLedger": {
+      "address": "0xD457f04B482d697E1B4218F5F77db5B7F8D3F979",
+      "bundleKey": "fhe-interaction-framework:FHEIFLedger",
+      "txHash": "0xb505b1c5152729b0fb5a8c83bd50ed29d9cbce775b9ab4f294a88ba457085fa5",
+      "block": 817205,
+      "args": [
+        "0x586E231e0Ea04aFBb2Aceb8F55e5816Aff254aEC"
+      ],
+      "note": "FHE-IF ledger of interactions, bound to the world's registry"
+    },
+    "8525/FHEIFGrantAuthorizer": {
+      "address": "0x258E78d1da1C92fdbf8Fa2f80aB526141FB96D6A",
+      "bundleKey": "fhe-interaction-framework:FHEIFGrantAuthorizer",
+      "txHash": "0x6d369d395b86ea0a0568f9b200a7d693287851546a6811ad4e48bcf4f1f74d73",
+      "block": 817260,
+      "args": [
+        "0x586E231e0Ea04aFBb2Aceb8F55e5816Aff254aEC"
+      ],
+      "note": "FHE-IF grant authorizer, bound to the world's registry"
+    },
+    "8507/FogaIdentityEvaluator": {
+      "address": "0xf71022d721A3c81b41D44A2EEC13eeE1C4D54053",
+      "bundleKey": "foga:FogaIdentityEvaluator",
+      "txHash": "0x236db122cdcf69bb8359fe8b1ced2404144cec0c6fdb607a3188f48c4837b6e9",
+      "block": 820837,
+      "args": [
+        "0x363E71C6c33d4B5980B31B558D1E16B52EB3C8E9",
+        "0x2Bb91282D6E8B2Fd1a6f82d76fD0226086E39e42"
+      ],
+      "note": "FOGA's ERC-8507 evaluator: the subject account owns an agent in the world's ERC-8004 registry (rules registered, active, bound over the world's ERC-8434 registry); the allow list of a cell's default admission"
+    },
+    "8536/PlacementLib": {
+      "address": "0x72568bf5418e88B17Ba18943eEeDf6527a9F1B76",
+      "bundleKey": "swarm-task-recruitment:PlacementLib",
+      "txHash": "0x44c48e1f44fbfd5d71912f52ca213e90771f33b88e5a2f96c994da324af0c01c",
+      "block": 1122734,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "external library (selection and delivery)"
+    },
+    "8536/RecruitmentRegistry": {
+      "address": "0xa50E4EF94a9d43f9c538ECF333ade6ddf17A14B0",
+      "bundleKey": "swarm-task-recruitment:RecruitmentRegistry",
+      "txHash": "0x971946f840b7abd6e16bc7fbbce8dff2a72793fdeec48e9f236b6582ecd508fb",
+      "block": 1122736,
+      "args": [],
+      "libraries": {
+        "PlacementLib": "0x72568bf5418e88B17Ba18943eEeDf6527a9F1B76"
+      },
+      "lock": "2026-12-07",
+      "note": "STR registry: mandates, calls, rounds, assents, selections, placements; links PlacementLib; holds no value and opens no seat"
+    },
+    "8536/SwarmPlacementAdapter": {
+      "address": "0x861766291945586138d100bD5e3124835Dd715C9",
+      "bundleKey": "swarm-task-recruitment:SwarmPlacementAdapter",
+      "txHash": "0x3eeb49a77b05f7ed57826852321b4f46e875cae686b7cd85ab498fc6528c49bf",
+      "block": 1122739,
+      "args": [
+        "0xa50E4EF94a9d43f9c538ECF333ade6ddf17A14B0",
+        "0x0c2a06fB8D27A61499af6d6C15E7a635F28197DD"
+      ],
+      "lock": "2026-12-07",
+      "note": "placement sink: opens a seat in an ERC-8447 swarm (admit, then join by the member's charter signature) when the registry delivers"
+    },
+    "8536/TaskTenderSource": {
+      "address": "0x49528B323908Eba1359A82a8Cb195e3C5e69F946",
+      "bundleKey": "swarm-task-recruitment:TaskTenderSource",
+      "txHash": "0xd7883311cb5902e16bef709af7640b598e54675884d8792e5fa3634ad272bb10",
+      "block": 1122741,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "obligation source over ERC-8414 task tenders: status, version, hash, publisher (no constructor arguments)"
+    },
+    "8536/AscendingBidSelection": {
+      "address": "0x6698Ff432df6b88a0B6a96665A8497E793c1C39A",
+      "bundleKey": "swarm-task-recruitment:AscendingBidSelection",
+      "txHash": "0x16f85d032245fe4097f74f94148be528e0300103ab1c509a0fa64847715e723c",
+      "block": 1122743,
+      "args": [
+        "0xa50E4EF94a9d43f9c538ECF333ade6ddf17A14B0"
+      ],
+      "lock": "2026-12-07",
+      "note": "selection module: a frozen pool ranked by ascending bid"
+    },
+    "8537/SessionModule": {
+      "address": "0x3D7418cC1737334a330e27Fd86d385E8Fb1168e4",
+      "bundleKey": "agent-coevolution:SessionModule",
+      "txHash": "0x1f07e8730263470df7e92e87cf99672ea69f968f9b3c46bd099c8691da2e7e94",
+      "block": 1122745,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "Agent Coevolution session module (no constructor arguments)"
+    },
+    "8537/CandidateModule": {
+      "address": "0x06E6C0Be2593BEb4037215414FE3Cdb81CA642a9",
+      "bundleKey": "agent-coevolution:CandidateModule",
+      "txHash": "0xf996ea7d93974eaa266b35a8e15758c19eb23ab75251d1c75b2d1309ec850abb",
+      "block": 1122747,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "Agent Coevolution candidate module (no constructor arguments)"
+    },
+    "8537/StatementModule": {
+      "address": "0x08C197f46171006D6a670503fE565EA39E33a870",
+      "bundleKey": "agent-coevolution:StatementModule",
+      "txHash": "0xa068f67ede1ed80fdc66f8e69d9534b264e268ee07ba03ca0833e910b1b9072f",
+      "block": 1122750,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "Agent Coevolution statement module (no constructor arguments)"
+    },
+    "8537/ViewModule": {
+      "address": "0x50B86977374C7cDA9fA3fDf6b017d06c252338Ea",
+      "bundleKey": "agent-coevolution:ViewModule",
+      "txHash": "0xac594068cf0d8c27bc0dbc669bdd71eaac327e4a235484b57d2b3fd1650a0f89",
+      "block": 1122752,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "Agent Coevolution view module (no constructor arguments)"
+    },
+    "8537/AgentCoevolutionRegistry": {
+      "address": "0x4E0342DbE7fEdC76Fd4a348d29dbdC6247817345",
+      "bundleKey": "agent-coevolution:AgentCoevolutionRegistry",
+      "txHash": "0xa1674c7d95ca89a1448dc9d1b4d9e2edccec29df845f76225955a226c5041a6c",
+      "block": 1122754,
+      "args": [
+        "0x3D7418cC1737334a330e27Fd86d385E8Fb1168e4",
+        "0x06E6C0Be2593BEb4037215414FE3Cdb81CA642a9",
+        "0x08C197f46171006D6a670503fE565EA39E33a870",
+        "0x50B86977374C7cDA9fA3fDf6b017d06c252338Ea"
+      ],
+      "lock": "2026-12-07",
+      "note": "Agent Coevolution registry: a router over the four modules; records only, no selection logic, no funds"
+    },
+    "8548/ATBRegistryLogic": {
+      "address": "0x6f80928AC9285D476aBa2FbB18feA2E11b57Ea52",
+      "bundleKey": "agent-trial-balance:ATBRegistryLogic",
+      "txHash": "0x1107f74a8f7392f97fe8fa5c8c9cea87cbd95b4e6682debbce79d9c8adb44760",
+      "block": 1122756,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "external library (registry logic)"
+    },
+    "8548/ATBJournalPosting": {
+      "address": "0xDdFBCeAC233b3C78F359848b844Eb389Ac14173d",
+      "bundleKey": "agent-trial-balance:ATBJournalPosting",
+      "txHash": "0x6e0440e05c938ad9f765cd781b4011e579a6e3705a5919232e3dfa28490a5d85",
+      "block": 1122759,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "external library (journal postings)"
+    },
+    "8548/ATBJournalSealing": {
+      "address": "0x7076aDeB71c7E64B97C83A00C55E08383CE82b1b",
+      "bundleKey": "agent-trial-balance:ATBJournalSealing",
+      "txHash": "0x4395aeed3b9bd1a00c689ccb7a7620f073728bd732c21881143410734afd9faf",
+      "block": 1122761,
+      "args": [],
+      "lock": "2026-12-07",
+      "note": "external library (journal seals)"
+    },
+    "8548/ATBRegistry": {
+      "address": "0x6b66A82235d5236cDCe7a4704B36C55A164305C8",
+      "bundleKey": "agent-trial-balance:ATBRegistry",
+      "txHash": "0xedd300da628af9c880fa9e7625c381620edfcd7d487cbf0fe8fe7c42dfffd3c7",
+      "block": 1122763,
+      "args": [],
+      "libraries": {
+        "ATBRegistryLogic": "0x6f80928AC9285D476aBa2FbB18feA2E11b57Ea52"
+      },
+      "lock": "2026-12-07",
+      "note": "ATB registry: streams, closes, reviews (Tier A); links ATBRegistryLogic"
+    },
+    "8548/ATBJournal": {
+      "address": "0xa007a80689B7bf22aA90033c3750C3a04D2C73e5",
+      "bundleKey": "agent-trial-balance:ATBJournal",
+      "txHash": "0x01d1cc2daae58efc3050abad811a02cd77f470f8876359111c3c6470772ad5e0",
+      "block": 1122765,
+      "args": [
+        "0x6b66A82235d5236cDCe7a4704B36C55A164305C8"
+      ],
+      "libraries": {
+        "ATBJournalPosting": "0xDdFBCeAC233b3C78F359848b844Eb389Ac14173d",
+        "ATBJournalSealing": "0x7076aDeB71c7E64B97C83A00C55E08383CE82b1b"
+      },
+      "lock": "2026-12-07",
+      "note": "ATB journal: charts, postings, seals (Tier B), bound to the world's registry; links ATBJournalPosting and ATBJournalSealing"
     }
   },
   "wiring": {
@@ -867,13 +1184,181 @@
       "status": "wired",
       "txHash": "0xea505e35dec38cde93265e9c3372383b7e17bc68ec45f8c4b0ab2564cbc695a4",
       "note": "paradigms foga:cell-source/v1, foga:tender-market/v1; market 0x5b9df4e412589a27498c98a744b155194bf1dc05eef0342d0a3f766d01e73bff"
+    },
+    {
+      "id": "8501/GEOFRegistry",
+      "status": "deployed",
+      "txHash": "0x6630e409e852f3a086722211a06ab737838664191ea93f97a37e24f0d44bb622"
+    },
+    {
+      "id": "8506/AITORecords",
+      "status": "deployed",
+      "txHash": "0x21349350a8825aefde6401ec695aa0b8cbf2b5c09c553fd47091d47eda2f8f67"
+    },
+    {
+      "id": "8506/AITOLedger",
+      "status": "deployed",
+      "txHash": "0x6afcdd885df426788f0bd3e573702c485b9aa8122081821e91fa95025d487762"
+    },
+    {
+      "id": "8507/AAFRegistry",
+      "status": "deployed",
+      "txHash": "0xc25c7974e0e960fc0f95f84c7e1826d27e23f45fd1042f974e6eead18726d8c4"
+    },
+    {
+      "id": "8507/AAFGuard",
+      "status": "deployed",
+      "txHash": "0xf23066ac202ec944e6929964632d8c357c3e687e0d51a14bc241e856cd49315a"
+    },
+    {
+      "id": "8507/AAFBoundAnchorRelation",
+      "status": "deployed",
+      "txHash": "0x2170ee1e2b6670d3f3fa2c8c261931fbf7e699e5a577e68cb6ab3eba6efe89aa"
+    },
+    {
+      "id": "8523/ACCFManifestLib",
+      "status": "deployed",
+      "txHash": "0x7f3c8e84c940e4495b2df06bbf137b2c96183ba49a51874aa75d793dff514cb6"
+    },
+    {
+      "id": "8523/ACCFGrantLib",
+      "status": "deployed",
+      "txHash": "0x7cdca0cb3c1c4c1f5c998bb1d70c1a07df079eef57b9b1a5af4274e28e9c09a2"
+    },
+    {
+      "id": "8523/ACCFUnitRegistry",
+      "status": "deployed",
+      "txHash": "0x3c34ad5477daff3fc58bef49d7502dea9b1c844669193b4e3a11501ae1b33274"
+    },
+    {
+      "id": "8523/ACCFProfileRegistry",
+      "status": "deployed",
+      "txHash": "0x9f6208907ed5a4015b63463dd12bbc918bc55ec92f37e86a3ff3a150af0cbffe"
+    },
+    {
+      "id": "8523/ACCFStatementRegistry",
+      "status": "deployed",
+      "txHash": "0x7fad8403a2ac7ab8c25d9b411ea69f73f88db21fc57b17c4fec3846644844cfa"
+    },
+    {
+      "id": "8523/ACCFAdapter8419",
+      "status": "deployed",
+      "txHash": "0x2d21166525b5beaf4ecc4554c7b4216342c9fb5cb19a123c5973daaaf04e14fb"
+    },
+    {
+      "id": "8523/ACCFAdapter8468",
+      "status": "deployed",
+      "txHash": "0x4dfb97b76a30711983c4160d929cfca2f9b889cf7b527dd8aeadc0f42d52ca96"
+    },
+    {
+      "id": "8523/ACCFAdapter8490",
+      "status": "deployed",
+      "txHash": "0x39c8720af804935e6f6308a85e714eef3e41158371de6fda63b90032bc4d7ca9"
+    },
+    {
+      "id": "8525/FHEIFRegistry",
+      "status": "deployed",
+      "txHash": "0xf61933c0c2248b6ca6c881009dfe2b09a290eb498a5a0571b22eca7bfa5f4d15"
+    },
+    {
+      "id": "8525/FHEIFLedger",
+      "status": "deployed",
+      "txHash": "0xb505b1c5152729b0fb5a8c83bd50ed29d9cbce775b9ab4f294a88ba457085fa5"
+    },
+    {
+      "id": "8525/FHEIFGrantAuthorizer",
+      "status": "deployed",
+      "txHash": "0x6d369d395b86ea0a0568f9b200a7d693287851546a6811ad4e48bcf4f1f74d73"
+    },
+    {
+      "id": "8507/FogaIdentityEvaluator",
+      "status": "deployed",
+      "txHash": "0x236db122cdcf69bb8359fe8b1ced2404144cec0c6fdb607a3188f48c4837b6e9"
+    },
+    {
+      "id": "8536/PlacementLib",
+      "status": "deployed",
+      "txHash": "0x44c48e1f44fbfd5d71912f52ca213e90771f33b88e5a2f96c994da324af0c01c"
+    },
+    {
+      "id": "8536/RecruitmentRegistry",
+      "status": "deployed",
+      "txHash": "0x971946f840b7abd6e16bc7fbbce8dff2a72793fdeec48e9f236b6582ecd508fb"
+    },
+    {
+      "id": "8536/SwarmPlacementAdapter",
+      "status": "deployed",
+      "txHash": "0x3eeb49a77b05f7ed57826852321b4f46e875cae686b7cd85ab498fc6528c49bf"
+    },
+    {
+      "id": "8536/TaskTenderSource",
+      "status": "deployed",
+      "txHash": "0xd7883311cb5902e16bef709af7640b598e54675884d8792e5fa3634ad272bb10"
+    },
+    {
+      "id": "8536/AscendingBidSelection",
+      "status": "deployed",
+      "txHash": "0x16f85d032245fe4097f74f94148be528e0300103ab1c509a0fa64847715e723c"
+    },
+    {
+      "id": "8537/SessionModule",
+      "status": "deployed",
+      "txHash": "0x1f07e8730263470df7e92e87cf99672ea69f968f9b3c46bd099c8691da2e7e94"
+    },
+    {
+      "id": "8537/CandidateModule",
+      "status": "deployed",
+      "txHash": "0xf996ea7d93974eaa266b35a8e15758c19eb23ab75251d1c75b2d1309ec850abb"
+    },
+    {
+      "id": "8537/StatementModule",
+      "status": "deployed",
+      "txHash": "0xa068f67ede1ed80fdc66f8e69d9534b264e268ee07ba03ca0833e910b1b9072f"
+    },
+    {
+      "id": "8537/ViewModule",
+      "status": "deployed",
+      "txHash": "0xac594068cf0d8c27bc0dbc669bdd71eaac327e4a235484b57d2b3fd1650a0f89"
+    },
+    {
+      "id": "8537/AgentCoevolutionRegistry",
+      "status": "deployed",
+      "txHash": "0xa1674c7d95ca89a1448dc9d1b4d9e2edccec29df845f76225955a226c5041a6c"
+    },
+    {
+      "id": "8548/ATBRegistryLogic",
+      "status": "deployed",
+      "txHash": "0x1107f74a8f7392f97fe8fa5c8c9cea87cbd95b4e6682debbce79d9c8adb44760"
+    },
+    {
+      "id": "8548/ATBJournalPosting",
+      "status": "deployed",
+      "txHash": "0x6e0440e05c938ad9f765cd781b4011e579a6e3705a5919232e3dfa28490a5d85"
+    },
+    {
+      "id": "8548/ATBJournalSealing",
+      "status": "deployed",
+      "txHash": "0x4395aeed3b9bd1a00c689ccb7a7620f073728bd732c21881143410734afd9faf"
+    },
+    {
+      "id": "8548/ATBRegistry",
+      "status": "deployed",
+      "txHash": "0xedd300da628af9c880fa9e7625c381620edfcd7d487cbf0fe8fe7c42dfffd3c7"
+    },
+    {
+      "id": "8548/ATBJournal",
+      "status": "deployed",
+      "txHash": "0x01d1cc2daae58efc3050abad811a02cd77f470f8876359111c3c6470772ad5e0"
     }
   ],
   "notes": [
     "Finchain Sepolia (OP Stack L2 on Ethereum Sepolia, chain id 85422, public RPC https://rpc.finchain.one) as a world for the released FOGA package: `foga world deploy --world chain/world/finchain-sepolia.world.json --rpc https://rpc.finchain.one --out deployments/finchain-sepolia.json` deploys the full stack (mode deploy, every contract from the locked bundle) with the key in FOGA_DEPLOYER_PK or W from the phrase; the address book it writes is copied into this repository as chain/world/finchain-sepolia.json and is what `foga join --world <that file> --rpc https://rpc.finchain.one` takes. This file lives in the Finchain repository, not in FOGA's package: FOGA's default chain stays Sepolia, and a cell reaches Finchain only when its operator names this world.",
     "AID liveness windows (90 d / 365 d), the KYA Groth16 adapter parameters (issuer set root of the upstream kya_public_v1 prover, 30 d epochs, 1 epoch grace) and the ARD kind URIs mirror FOGA's other world templates so the upstream provers and resolvers work unchanged.",
     "Fees: a Finchain transaction pays the L2 execution fee (the base fee is near zero on a quiet chain, plus the priority fee) and an L1 data fee for its calldata on Sepolia (receipt field l1Fee). FOGA budgets execution gas at its fee floor (FOGA_FEE_FLOOR_GWEI); the evidence reports the three fee components from the receipts (docs/world.md, section 5.3).",
-    "Confirmation: the chain has unsafe, safe and finalized heads (safe a few minutes after the block, finalized about 20 minutes, following Sepolia finality). The released FOGA waits for receipts; docs/foga-confirmation-policy.md is the specification handed to FOGA for safe- and finalized-aware steps."
+    "Confirmation: the chain has unsafe, safe and finalized heads (safe a few minutes after the block, finalized about 20 minutes, following Sepolia finality). The released FOGA waits for receipts; docs/foga-confirmation-policy.md is the specification handed to FOGA for safe- and finalized-aware steps.",
+    "extended in place on 2026-11-30T14:35:07.693Z by foga 2.0.2: 8501/GEOFRegistry, 8506/AITORecords, 8506/AITOLedger, 8507/AAFRegistry, 8507/AAFGuard, 8507/AAFBoundAnchorRelation, 8523/ACCFManifestLib, 8523/ACCFGrantLib, 8523/ACCFUnitRegistry, 8523/ACCFProfileRegistry, 8523/ACCFStatementRegistry, 8523/ACCFAdapter8419, 8523/ACCFAdapter8468, 8523/ACCFAdapter8490, 8525/FHEIFRegistry, 8525/FHEIFLedger, 8525/FHEIFGrantAuthorizer added; nothing that was in the file changed",
+    "extended in place on 2026-11-30T16:35:38.605Z by foga 2.0.3: 8507/FogaIdentityEvaluator added; nothing that was in the file changed",
+    "extended in place on 2026-12-07T16:16:46.011Z by foga 3.0.1: 8536/PlacementLib, 8536/RecruitmentRegistry, 8536/SwarmPlacementAdapter, 8536/TaskTenderSource, 8536/AscendingBidSelection, 8537/SessionModule, 8537/CandidateModule, 8537/StatementModule, 8537/ViewModule, 8537/AgentCoevolutionRegistry, 8548/ATBRegistryLogic, 8548/ATBJournalPosting, 8548/ATBJournalSealing, 8548/ATBRegistry, 8548/ATBJournal added; nothing that was in the file changed"
   ],
   "flows": {
     "family": "foga",
