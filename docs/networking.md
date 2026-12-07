@@ -136,7 +136,11 @@ manifests). If an image lacks one:
 - Disable sleep: `sudo pmset -a sleep 0 disablesleep 1`; keep the machine on mains power
   and wired Ethernet.
 - Use named volumes, not bind mounts, for `op-reth` data (bind-mount I/O is slow on macOS).
-- Give the Docker virtual machine enough memory and disk when it is created: `colima start --cpu 4 --memory 8 --disk 200 --vm-type vz` (host A, running two chains, takes more memory).
+- Give the Docker virtual machine enough memory and disk when it is created: host A runs
+  `colima start --cpu 4 --memory 8 --disk 200 --vm-type vz` (two chains, more memory if the Mac
+  has it); `node/join.sh docker` sizes a verifier's VM to the Mac (up to 4 cores and 8 GB, never
+  more than half its memory) and uses QEMU on macOS before 13, on Apple silicon and Intel alike
+  (`node/README.md`).
 - Time synchronisation is on by default; verify in System Settings if blocks drift.
 
 ## Further verifiers

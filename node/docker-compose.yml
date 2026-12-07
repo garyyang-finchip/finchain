@@ -51,6 +51,10 @@ services:
       - op-reth
     environment:
       OP_NODE_P2P_STATIC: ${P2P_STATIC_PEERS:-}
+      # the pace of the requests to the Ethereum endpoint (node.env; unset: op-node's own defaults)
+      OP_NODE_L1_RPC_RATE_LIMIT: ${L1_RPC_RATE_LIMIT:-0}
+      OP_NODE_L1_MAX_CONCURRENCY: ${L1_MAX_CONCURRENCY:-10}
+      OP_NODE_L1_RPC_MAX_BATCH_SIZE: ${L1_RPC_MAX_BATCH_SIZE:-20}
     volumes:
       - op-node-data:/data
       - ${NODE_DIR}/chain:/chain:ro
