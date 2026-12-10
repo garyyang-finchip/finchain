@@ -1,0 +1,7 @@
+{
+  "note": "chain/<chain>/funding.json: the transfers that funded the hot roles, by hash, for scripts/chain-revenue.sh (docs/chain-revenue.md section 4). Roles are those of manifests/key-inventory.json: batcher, proposer, challenger (deployer and owner are funders, not funded roles). The script verifies each hash on L1 before it counts it.",
+  "transfers": [
+    { "role": "batcher", "tx": "0x0000000000000000000000000000000000000000000000000000000000000000", "note": "deployer seed, 2026-11-18 (replace with the real hash)" },
+    { "role": "proposer", "tx": "0x0000000000000000000000000000000000000000000000000000000000000000", "note": "owner top-up, 2026-11-19 (replace with the real hash)" }
+  ]
+}

@@ -205,6 +205,8 @@ k4-create-game: ## M4 K4 (host A, after the installation): one Type 8 game with 
 	@bash $(ROOT)/scripts/k4-create-game.sh
 games: ## M4: the dispute games on L1 and what the resident challenger did with them: L1_RPC_URL=... (default node-b/.env) LAST=all EXTRA_TYPES=8
 	@bash $(ROOT)/scripts/games.sh "$(L1_RPC_URL)" "$(LAST)"
+chain-revenue: ## ECO-2: the chain's fee vaults, parameters, role balances, bonds and funding ledger at one finalized block of each layer, read-only (docs/chain-revenue.md): L2_RPC=... L1_RPC_URL=... GAMES=all|none|<n>
+	@GAMES=$(GAMES) bash $(ROOT)/scripts/chain-revenue.sh "$(L2_RPC)" "$(L1_RPC_URL)"
 kona-configs: ## M4 K1 (scratch host): Finchain's configuration in the kona-client registry format (drill/work/kona-configs-<chainId>/)
 	@bash $(ROOT)/drill/kona-configs.sh "$(ROLLUP)" "$(GENESIS)"
 kona-check: ## M4 K1 (scratch host): merge the configuration into the kona-registry crate and compare the derived rollup config with rollup.json (needs cargo or docker)

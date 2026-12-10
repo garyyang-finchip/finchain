@@ -71,10 +71,10 @@ The full procedure, with expected outputs and acceptance checks, is in
 | `node-a/`, `node-b/` | Docker Compose stacks for the two hosts |
 | `node/` | A verifier node for any further machine, in one script: `bash join.sh mainnet` (`node/README.md`) |
 | `profiles/` | Runtime profiles: `steady` (fast batches, one proposal every 6 hours; the default), `demo` (hourly proposals), `lowcost` (low L1 spend) and `mainnet` (one batch an hour, one proposal a day, fees that follow the L1 market; `docs/runbook.md` section 10) |
-| `scripts/` | Preflight, key generation, intent rendering, deployment, export, verification, funding table |
+| `scripts/` | Preflight, key generation, intent rendering, deployment, export, verification, funding table, the read-only chain revenue and cost reconciliation (`chain-revenue.sh`) |
 | `manifests/` | Reference-version manifest schema and template, the published manifests (`finchain-sepolia/`), the on-chain snapshot, the covenant World section, the acceptance evidence |
 | `registry/` | Draft `ethereum-lists/chains` entry |
-| `docs/` | Handbook, execution brief, runbook, funding model, proof plan, FOGA confirmation policy, covenant World design (M3), acceptance, governance, key inventory, networking, versions, chain id, mainnet plan (M5) |
+| `docs/` | Handbook, execution brief, runbook, funding model, proof plan, FOGA confirmation policy, covenant World design (M3), acceptance, governance, key inventory, chain revenue and cost reconciliation, networking, versions, chain id, mainnet plan (M5) |
 | `drill/` | The M4 proof-system exercises for a scratch host: the kona-client registry files and their validation (K1), the Finchain-embedding kona-client prestate and the trace self-check (K2), then the isolated-devnet dispute drill (K3) |
 
 ## Status
@@ -106,7 +106,13 @@ the mainnet is not announced as live and nothing should be bridged to it. The ba
 2026-11-30 and the recovery of 2026-12-04, with what it cost, are `docs/mainnet.md` section 5;
 decision 11 there adds a base-fee cap for the batcher, a six-hour max safe lag and the peering of
 the two hosts' execution clients (`docs/networking.md`), and `docs/key-inventory.md` lists every key
-with authority over either chain, read back on chain by `make key-inventory`. M4 on Sepolia: K1-K4
+with authority over either chain, read back on chain by `make key-inventory`. `make chain-revenue`
+reads the chain's side of its own economics at one finalized block of each layer - the four fee
+vaults and what each has collected, holds and paid out, the fee parameters, the roles' balances
+and transaction counts, the bonds, and the roles' spend from a ledger of their funding transfers
+verified by hash - read-only, every figure beside its call, a figure not read listed as pending
+audit (`docs/chain-revenue.md`, item ECO-2 of the node-economics round; built 2026-12-10, its
+first mainnet run pending). M4 on Sepolia: K1-K4
 done on the kona-client route (`docs/proof-plan.md`:
 the op-program client cannot follow the current Sepolia L1, its prestate `0x03e76631...5af1` is
 superseded; `make kona-check` validated Finchain's registry files against the kona-registry crate
