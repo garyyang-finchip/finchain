@@ -1,6 +1,7 @@
 # Chain revenue and cost reconciliation (ECO-2)
 
-Status: **built, not yet run on the mainnet.** Item ECO-2 of the node-economics round of 2026-12-10
+Status: **built; its funding ledger filled in on 2026-12-10; not yet run on the mainnet.** Item
+ECO-2 of the node-economics round of 2026-12-10
 (finchain-pouw `docs/decisions.md` section 43): before any "chain revenue" enters the Tokenomics,
 read what Finchain 8454 itself says about money, at one finalized block of each layer, and write
 it down beside the calls that produced it. `scripts/chain-revenue.sh` is the reader; this page
@@ -87,18 +88,24 @@ valid; a role with none listed, or one listed wrongly, stays pending. The file's
 { "transfers": [ { "role": "batcher", "tx": "0x...", "note": "deployer seed, 2026-11-18" } ] }
 ```
 
-The transfers the records name, whose hashes the ledger needs (`docs/mainnet.md` sections 2 and
-5, `manifests/evidence/mainnet-start-2026-11-19.json`):
+`chain/mainnet/funding.json` is filled in: on 2026-12-10 every top-level transfer to the three
+roles on Ethereum mainnet was read from a public explorer's list of each role's incoming
+transactions, up to L1 block 26596114 - ten transfers in all, each with its hash:
 
-| Role | Transfer, as recorded | Hash |
+| Role | Transfers | Total |
 | --- | --- | --- |
-| batcher | 0.1 ETH from the deployer, 2026-11-18 | to be listed |
-| batcher | 0.2005 ETH from the owner, 2026-11-19 | to be listed |
-| batcher | 0.02 ETH from the deployer, 2026-12-04 (deployer nonce 6, replaced once) | to be listed |
-| batcher | 0.02 ETH from the owner, 2026-12-04 about 18:38Z | to be listed |
-| batcher | 0.05 ETH from the owner, 2026-12-04 20:23Z | to be listed |
-| proposer | the deployer's seed of 2026-11-18, and the owner's top-up to 1.2 ETH of 2026-11-19 | to be listed |
-| challenger | the deployer's seed of 2026-11-18 (through the bundle's funding), and the owner's top-up to 0.1 ETH of 2026-11-19 | to be listed |
+| batcher | 0.1 ETH from the deployer (2026-11-18); 0.2005 ETH from the owner (2026-11-19); 0.02 ETH from the deployer, 0.02 ETH from `0x0377...DC72` and 0.05 ETH from `0xb772...ADa7` (2026-12-04); two unsolicited transfers of dust from unknown addresses (0.000012 ETH on 2026-11-21, 0.0000082 ETH on 2026-12-10) | 0.390520172778284537 ETH |
+| proposer | 0.15 ETH from the deployer (2026-11-18); 1.0505 ETH from the owner (2026-11-19) | 1.2005 ETH |
+| challenger | 0.1005 ETH from the owner (2026-11-19) | 0.1005 ETH |
+
+Two things the explorer showed that the records did not say. The two top-ups of 2026-12-04 that
+`docs/mainnet.md` section 5 records as the owner's came from two other accounts, `0x0377...DC72`
+and `0xb772...ADa7`; the ledger names the senders as the chain has them. And the batcher has
+received dust twice from addresses that have nothing to do with the chain - the pattern of
+address poisoning, which plants a look-alike address in an account's history in the hope that
+someone copies it from there; no address is ever to be copied from a role's transaction history.
+The dust is counted because it is an inflow; it is a few millionths of an ETH. The challenger was
+not seeded by the deployer: its only funding is the owner's transfer.
 
 A transfer left out makes that role's spend read too low; the ledger is complete when the sum of
 its transfers to a role, less the role's balance and what it holds in bonds, is the role's spend

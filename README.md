@@ -111,9 +111,9 @@ reads the chain's side of its own economics at one finalized block of each layer
 vaults and what each has collected, holds and paid out, the fee parameters, the roles' balances
 and transaction counts, the bonds, and the roles' spend from a ledger of their funding transfers
 verified by hash - read-only, every figure beside its call, a figure not read listed as pending
-audit (`docs/chain-revenue.md`, item ECO-2 of the node-economics round; built 2026-12-10, its
-first mainnet run pending). M4 on Sepolia: K1-K4
-done on the kona-client route (`docs/proof-plan.md`:
+audit (`docs/chain-revenue.md`, item ECO-2 of the node-economics round; built 2026-12-10 with the
+mainnet's funding ledger `chain/mainnet/funding.json`, its first mainnet run pending). M4 on
+Sepolia: K1-K4 done on the kona-client route (`docs/proof-plan.md`:
 the op-program client cannot follow the current Sepolia L1, its prestate `0x03e76631...5af1` is
 superseded; `make kona-check` validated Finchain's registry files against the kona-registry crate
 on two hosts (K1); `make prestate` built the kona-client prestate with Finchain embedded on

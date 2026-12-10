@@ -1,0 +1,15 @@
+{
+  "note": "The transfers that funded the mainnet's hot roles, by hash, for scripts/chain-revenue.sh (docs/chain-revenue.md section 4). Read on 2026-12-10 from a public explorer's list of each role's incoming transactions on Ethereum mainnet (every top-level transfer to the batcher, the proposer and the challenger up to L1 block 26596114); the script verifies each hash on L1 before it counts it. Bond credits that return to the proposer arrive as internal transfers from DelayedWETH and are not funding.",
+  "transfers": [
+    { "role": "batcher", "tx": "0xe08f07b0d7d11bd073bff699b69af081941baede2eda2bc8a347a6c30f149213", "note": "0.1 ETH from the deployer, 2026-11-18 18:08Z, block 26443644 (make fund-roles)" },
+    { "role": "batcher", "tx": "0x25edc150385409979adffb1f2a9a095666a8af3e66b21be9ae15c0e250792718", "note": "0.2005 ETH from the owner 0xF8D8...A8E2, 2026-11-19 07:15Z, block 26447565" },
+    { "role": "batcher", "tx": "0x9e61d5c527466bb4893a90de5ceca36cdc8e9bed06f9335c9b3a989ed962e4a1", "note": "0.000011996686391153 ETH from 0x3e45...CBDF, an unknown address, 2026-11-21, block 26464638: unsolicited dust, counted because it is an inflow" },
+    { "role": "batcher", "tx": "0x9f9335dcfe1fcc28961ace3a0e05f99e60c9d19c6516c8a730143f2fb18d82f3", "note": "0.02 ETH from the deployer, 2026-12-04 18:27Z, block 26558580" },
+    { "role": "batcher", "tx": "0xc15a8b0509b64080a59319941b7952fc4af7de86f888f88ec8da38f0ae04fc68", "note": "0.02 ETH from 0x0377...DC72, 2026-12-04 18:44Z, block 26558664 (recorded as an owner top-up)" },
+    { "role": "batcher", "tx": "0xfa0fa4683703a9336d71ebae7f1d6f2a0b833971dffca36af9143478d293be99", "note": "0.05 ETH from 0xb772...ADa7, 2026-12-04 20:23Z, block 26559157 (recorded as an owner top-up)" },
+    { "role": "batcher", "tx": "0x43327d1c0ed160c4aec747c995d2903c65aebf4984f724e0853e1e07089f1568", "note": "0.000008176091893384 ETH from 0x63C3...bC48, an unknown address, 2026-12-10 00:08Z, block 26596114: unsolicited dust, counted because it is an inflow" },
+    { "role": "proposer", "tx": "0xcd4ce8e0d41ab0d4640f6d81d8b65c42983227eba1e3b98042ceb58fc47b6576", "note": "0.15 ETH from the deployer, 2026-11-18 18:08Z, block 26443646 (make fund-roles)" },
+    { "role": "proposer", "tx": "0x177d1a84ff6c112838551c1a6c77ddca41351310e208994df501b4635ee70633", "note": "1.0505 ETH from the owner 0xF8D8...A8E2, 2026-11-19 07:16Z, block 26447573 (the top-up to 1.2 ETH)" },
+    { "role": "challenger", "tx": "0xab49e549c0bdf485efe96888032dfed54b1361667d090fc1d1b6a88cba7807f5", "note": "0.1005 ETH from the owner 0xF8D8...A8E2, 2026-11-19 07:18Z, block 26447584 (its only funding)" }
+  ]
+}
