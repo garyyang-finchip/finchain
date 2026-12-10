@@ -87,10 +87,10 @@ PENDING=()   # what could not be read, and so stays "pending audit"
 FAILED=0
 
 # call <url> <method> <params> -> the result as JSON, asked again on an error or an empty answer (a public endpoint
-# drops or rate-limits a burst); an empty result after six attempts is reported by the caller, never taken as zero
+# drops or rate-limits a burst); an empty result after the last attempt (six unless RPC_TRIES says) is reported by the caller, never taken as zero
 call() {
   local url="$1" method="$2" params="$3" attempt raw r
-  for attempt in 1 2 3 4 5 6; do
+  for ((attempt = 1; attempt <= ${RPC_TRIES:-6}; attempt++)); do
     raw="$(rpc "$url" "$method" "$params" 2>/dev/null || true)"
     r="$(jq -c 'if .error then empty else .result end' <<<"$raw" 2>/dev/null || true)"
     if [ -n "$r" ] && [ "$r" != "null" ]; then echo "$r"; return 0; fi
@@ -274,15 +274,34 @@ if [ -f "$FUNDING" ]; then
     want="$(holder "$role")"
     t="$(call "$L1" eth_getTransactionByHash "[\"$tx\"]")" || t=""
     if [ -z "$t" ] || [ "$t" = null ]; then pending "funding transfer $tx ($role) was not found on L1"; ok=0; continue; fi
-    rc="$(call "$L1" eth_getTransactionReceipt "[\"$tx\"]")" || rc=""
     to="$(jq -r '.to // ""' <<<"$t" | lower)"; from="$(jq -r .from <<<"$t")"; value="$(hex_dec "$(jq -r '.value // "0x0"' <<<"$t")")"
-    blk="$(hex_dec "$(jq -r '.blockNumber // "0x0"' <<<"$t")")"; status="$( [ -n "$rc" ] && [ "$rc" != null ] && hex_dec "$(jq -r '.status // "0x0"' <<<"$rc")" || echo "" )"
+    blk="$(hex_dec "$(jq -r '.blockNumber // "0x0"' <<<"$t")")"; input="$(jq -r '.input // "0x"' <<<"$t")"
+    # The outcome. A receipt says it, when the endpoint serves one; public endpoints prune old receipts and answer
+    # null for them (on 2026-12-10 one served none older than about two weeks). A receipt that says failed is
+    # failed. With no receipt, a mined transaction with no input to an account with no code is a plain transfer,
+    # and a plain transfer once mined cannot fail - its gas is the intrinsic 21000 and a sender short of the value
+    # is never included - so it is counted, and the record says it was inferred and why.
+    rc="$(RPC_TRIES=2 call "$L1" eth_getTransactionReceipt "[\"$tx\"]")" || rc=""
+    outcome=""
+    if [ -n "$rc" ] && [ "$rc" != null ]; then
+      [ "$(hex_dec "$(jq -r '.status // "0x0"' <<<"$rc")")" = 1 ] && outcome="succeeded (receipt status 1)" || outcome="failed (receipt status 0)"
+    else
+      code="$(call "$L1" eth_getCode "[\"$to\",\"$L1_TAG\"]" | jq -r . 2>/dev/null || true)"
+      if [ "$blk" -gt 0 ] && [ "$input" = 0x ] && [ "$code" = 0x ]; then
+        outcome="succeeded (inferred: no receipt served; a mined plain transfer, no input, to an account with no code at the pinned block)"
+      else
+        outcome="unknown (no receipt served, and not a plain transfer to an account without code)"
+      fi
+    fi
     valid=true
     if [ "$to" != "$(printf '%s' "$want" | lower)" ]; then valid=false; pending "funding transfer $tx is to $to, not the $role $want"; ok=0; fi
-    if [ "$status" != 1 ]; then valid=false; pending "funding transfer $tx: receipt status is not 1"; ok=0; fi
+    case "$outcome" in
+      succeeded*) ;;
+      *) valid=false; pending "funding transfer $tx: $outcome"; ok=0 ;;
+    esac
     if [ "$blk" -gt "$L1_N" ] 2>/dev/null; then valid=false; pending "funding transfer $tx is after the pinned L1 block $L1_N"; ok=0; fi
-    rows="$(jq -cn --argjson rows "$rows" --arg role "$role" --arg tx "$tx" --arg from "$from" --arg to "$to" --arg v "$value" --arg b "$blk" --arg note "$note" --argjson valid "$valid" \
-      '$rows + [{role: $role, tx: $tx, from: $from, to: $to, valueWei: $v, block: ($b | tonumber), note: $note, valid: $valid}]')"
+    rows="$(jq -cn --argjson rows "$rows" --arg role "$role" --arg tx "$tx" --arg from "$from" --arg to "$to" --arg v "$value" --arg b "$blk" --arg note "$note" --arg out "$outcome" --argjson valid "$valid" \
+      '$rows + [{role: $role, tx: $tx, from: $from, to: $to, valueWei: $v, block: ($b | tonumber), outcome: $out, note: $note, valid: $valid}]')"
   done < <(jq -r '.transfers[] | [.role, .tx, (.note // "")] | @tsv' "$FUNDING")
   FUNDING_JSON="$(jq -cn --argjson rows "$rows" --argjson ok "$( [ "$ok" = 1 ] && echo true || echo false )" --arg f "$(sha256_of "$FUNDING")" '{present: true, file: "'"$CHAIN_REL"'/funding.json", sha256: $f, complete: $ok, transfers: $rows}')"
 else

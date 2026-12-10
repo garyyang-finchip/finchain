@@ -81,7 +81,13 @@ and a public endpoint has no index of an account's transfers. So `chain/mainnet/
 lists the transfers, by hash, that funded the batcher, the proposer and the challenger, and the
 script verifies each on L1 - that it paid that role, succeeded, and is not after the pinned block
 - before it counts it. A role's spend is computed only when every transfer listed for it is
-valid; a role with none listed, or one listed wrongly, stays pending. The file's shape is
+valid; a role with none listed, or one listed wrongly, stays pending. A transfer's outcome comes
+from its receipt when the endpoint serves one. Public endpoints prune old receipts and answer
+null for them - on the first run, 2026-12-10, the L1 endpoint served none for the transfers of
+2026-11-18 to 2026-11-21 - so with no receipt a mined transaction with no input to an account
+with no code is counted as a plain transfer, which once mined cannot fail, and the record says the
+outcome was inferred; a receipt that says failed, or a transaction that is not a plain transfer,
+leaves the role pending. The file's shape is
 `chain/funding.example.json`:
 
 ```
