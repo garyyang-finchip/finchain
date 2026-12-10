@@ -1,7 +1,7 @@
 # Chain revenue and cost reconciliation (ECO-2)
 
-Status: **built; its funding ledger filled in on 2026-12-10; not yet run on the mainnet.** Item
-ECO-2 of the node-economics round of 2026-12-10
+Status: **built; first run on the mainnet on 2026-12-10, every figure read and nothing pending
+(section 7).** Item ECO-2 of the node-economics round of 2026-12-10
 (finchain-pouw `docs/decisions.md` section 43): before any "chain revenue" enters the Tokenomics,
 read what Finchain 8454 itself says about money, at one finalized block of each layer, and write
 it down beside the calls that produced it. `scripts/chain-revenue.sh` is the reader; this page
@@ -156,7 +156,42 @@ allocation, before any run; each is an expectation the run confirms or corrects,
 - The proposer holds about ten games' bonds of 0.08 ETH in flight at any time
   (`profiles/mainnet.env`); its balance alone understates what it has.
 
-## 7. What this page does not do
+## 7. The first run, 2026-12-10
+
+Run by the owner on host B at 06:08Z:
+`manifests/evidence/chain-revenue-8454-20261210T060812Z.json`, SHA-256
+`25356fbdd2a966874646ce8804214735ac1bc6c024720edd925cdb758e1b387d`, pinned at L2 block 928345
+(05:04:25Z) and L1 block 26597808 (05:49:11Z), 21.5 days after the L2's genesis; nothing pending,
+the ten funding transfers verified - four by their receipts, six by inference, the endpoint
+serving no receipt older than about two weeks. Section 6's expectations hold, each one.
+
+| What | Read or computed | ETH |
+| --- | --- | --- |
+| SequencerFeeVault, collected (priority fees) | 30,356,406,097,286 wei | 0.0000304 |
+| BaseFeeVault, collected (base fees; the L2 base fee was 251 wei) | 7,643,876,692 wei | 0.0000000076 |
+| L1FeeVault, collected (L1 data fees) | 8,302,733,460,761 wei | 0.0000083 |
+| OperatorFeeVault, collected | 0 | 0 |
+| **The chain's fee revenue, collected, none withdrawable** | 38,666,783,434,739 wei | **0.0000387** |
+| Batcher, spent on L1: funding 0.390520 less balance 0.039860 | 9,271 transactions, 0.0000378 ETH each on average | 0.350660 |
+| Proposer, spent on L1: funding 1.2005 less balance 0.307234 less 0.88 held (four bonds in flight, seven credits unclaimed) | 23 transactions, one game each | 0.013266 |
+| Challenger, spent on L1: funding 0.1005 less balance 0.093489 | 66 transactions | 0.007011 |
+| **The chain's L1 operating spend** | | **0.370937** |
+
+The chain's fee revenue is about 0.0104 percent of its L1 operating spend: the chain runs on the
+owner's capital. The L1 data fee its users paid covers 0.002368 percent of what the batcher paid to
+publish their data - at an L1 base fee near 0.06 gwei and the scalars of section 6, an L2
+transaction's data fee is a fraction of what one batch costs, and most batches carry the chain's
+own deposit-only blocks. Every vault pays the owner on L2 at 10 ETH, which this revenue would take
+thousands of years to reach. The record writes the coverage as "0 percent", the floor of 0.002368;
+`scripts/chain-revenue.sh` now gives four significant figures. The deployment's own cost, 0.012082
+ETH, and the hosts' costs are outside these figures.
+
+What one run cannot give is the rate since the batch cadence of 2026-12-03: the batcher's spend
+here includes the twelve days at the old cadence. A second run some days later gives the
+difference of two records, which is the measured daily cost; `docs/funding-model.md` keeps its
+estimates until then.
+
+## 8. What this page does not do
 
 It does not change the vault recipients, the withdrawal minimum, the fee scalars or any
 permission; it recommends none of those changes, which are the owner's and are listed in

@@ -1,0 +1,573 @@
+{
+  "schema": "finchain.chain-revenue/1",
+  "item": "ECO-2: chain revenue and cost reconciliation (docs/chain-revenue.md)",
+  "recordedAt": "2026-12-10T06:08:12Z",
+  "environment": "mainnet",
+  "chainId": 8454,
+  "l1ChainId": 1,
+  "endpoints": {
+    "l2": "https://rpc.mainnet.finchain.one",
+    "l1": "https://ethereum-rpc.publicnode.com"
+  },
+  "pinned": {
+    "l2": {
+      "block": 928345,
+      "hash": "0x7f670a1d357da84e315cfffc52a475ffa0835839b98e9f20fcd3a33a43dd1861",
+      "time": "2026-12-10T05:04:25Z",
+      "tag": "finalized"
+    },
+    "l1": {
+      "block": 26597808,
+      "hash": "0x18da8eecf13a29264b34231ffc487e9cbfc7da4d2218eadde50a6848cdfc4cf0",
+      "time": "2026-12-10T05:49:11Z",
+      "tag": "finalized"
+    },
+    "l2GenesisTime": "2026-11-18T17:19:35Z"
+  },
+  "batchInbox": "0x00b9e9fa990d849b5cc7296e5728a78b7c0c71a2",
+  "feeVaults": [
+    {
+      "name": "SequencerFeeVault",
+      "address": "0x4200000000000000000000000000000000000011",
+      "code": true,
+      "read": true,
+      "recipient": "0xf8d8846e505e5478c60b57182d39f61b066ca8e2",
+      "minWithdrawalAmountWei": "10000000000000000000",
+      "withdrawalNetwork": "L2",
+      "version": "1.6.1",
+      "balanceWei": "30356406097286",
+      "balanceHex": "0x1b9be6cd5586",
+      "totalProcessedWei": "0",
+      "collectedWei": "30356406097286",
+      "withdrawable": false,
+      "reads": {
+        "recipient": "recipient()",
+        "minWithdrawalAmount": "minWithdrawalAmount()",
+        "withdrawalNetwork": "withdrawalNetwork()",
+        "totalProcessed": "totalProcessed()",
+        "balance": "eth_getBalance"
+      },
+      "meaning": "collected = balance + totalProcessed: everything this vault ever received; balance is what it holds now; totalProcessed what withdraw() has sent to the recipient; a withdrawal is possible only when the balance reaches minWithdrawalAmount, and goes to the recipient on the network named"
+    },
+    {
+      "name": "BaseFeeVault",
+      "address": "0x4200000000000000000000000000000000000019",
+      "code": true,
+      "read": true,
+      "recipient": "0xf8d8846e505e5478c60b57182d39f61b066ca8e2",
+      "minWithdrawalAmountWei": "10000000000000000000",
+      "withdrawalNetwork": "L2",
+      "version": "1.6.1",
+      "balanceWei": "7643876692",
+      "balanceHex": "0x1c79c4d54",
+      "totalProcessedWei": "0",
+      "collectedWei": "7643876692",
+      "withdrawable": false,
+      "reads": {
+        "recipient": "recipient()",
+        "minWithdrawalAmount": "minWithdrawalAmount()",
+        "withdrawalNetwork": "withdrawalNetwork()",
+        "totalProcessed": "totalProcessed()",
+        "balance": "eth_getBalance"
+      },
+      "meaning": "collected = balance + totalProcessed: everything this vault ever received; balance is what it holds now; totalProcessed what withdraw() has sent to the recipient; a withdrawal is possible only when the balance reaches minWithdrawalAmount, and goes to the recipient on the network named"
+    },
+    {
+      "name": "L1FeeVault",
+      "address": "0x420000000000000000000000000000000000001a",
+      "code": true,
+      "read": true,
+      "recipient": "0xf8d8846e505e5478c60b57182d39f61b066ca8e2",
+      "minWithdrawalAmountWei": "10000000000000000000",
+      "withdrawalNetwork": "L2",
+      "version": "1.6.1",
+      "balanceWei": "8302733460761",
+      "balanceHex": "0x78d217a8519",
+      "totalProcessedWei": "0",
+      "collectedWei": "8302733460761",
+      "withdrawable": false,
+      "reads": {
+        "recipient": "recipient()",
+        "minWithdrawalAmount": "minWithdrawalAmount()",
+        "withdrawalNetwork": "withdrawalNetwork()",
+        "totalProcessed": "totalProcessed()",
+        "balance": "eth_getBalance"
+      },
+      "meaning": "collected = balance + totalProcessed: everything this vault ever received; balance is what it holds now; totalProcessed what withdraw() has sent to the recipient; a withdrawal is possible only when the balance reaches minWithdrawalAmount, and goes to the recipient on the network named"
+    },
+    {
+      "name": "OperatorFeeVault",
+      "address": "0x420000000000000000000000000000000000001b",
+      "code": true,
+      "read": true,
+      "recipient": "0xf8d8846e505e5478c60b57182d39f61b066ca8e2",
+      "minWithdrawalAmountWei": "10000000000000000000",
+      "withdrawalNetwork": "L2",
+      "version": "1.1.1",
+      "balanceWei": "0",
+      "balanceHex": "0x0",
+      "totalProcessedWei": "0",
+      "collectedWei": "0",
+      "withdrawable": false,
+      "reads": {
+        "recipient": "recipient()",
+        "minWithdrawalAmount": "minWithdrawalAmount()",
+        "withdrawalNetwork": "withdrawalNetwork()",
+        "totalProcessed": "totalProcessed()",
+        "balance": "eth_getBalance"
+      },
+      "meaning": "collected = balance + totalProcessed: everything this vault ever received; balance is what it holds now; totalProcessed what withdraw() has sent to the recipient; a withdrawal is possible only when the balance reaches minWithdrawalAmount, and goes to the recipient on the network named"
+    }
+  ],
+  "parameters": {
+    "l1BlockOnL2": {
+      "address": "0x4200000000000000000000000000000000000015",
+      "baseFeeScalar": "1368",
+      "blobBaseFeeScalar": "801949",
+      "operatorFeeScalar": "0",
+      "operatorFeeConstant": "0",
+      "l1BaseFeeWei": "63346867",
+      "l1BlobBaseFeeWei": "3118893",
+      "l1Origin": "26597580",
+      "meaning": "the L1 data fee of an L2 transaction is computed from these: (baseFeeScalar x l1BaseFee x 16 + blobBaseFeeScalar x l1BlobBaseFee) x estimated size / 16e6; the operator fee is operatorFeeScalar x gasUsed / 1e6 + operatorFeeConstant; both scalars zero means no operator fee and nothing for the OperatorFeeVault"
+    },
+    "systemConfigOnL1": {
+      "owner": "0xf8d8846e505e5478c60b57182d39f61b066ca8e2",
+      "batcherHash": "0x000000000000000000000000aebc426e48370992437956c3efba4a8572397968",
+      "unsafeBlockSigner": "0x4ba4b8d96d4d2b27e8b76079aa83bb992230e38d",
+      "gasLimit": "60000000",
+      "basefeeScalar": "1368",
+      "blobbasefeeScalar": "801949",
+      "operatorFeeScalar": "0",
+      "operatorFeeConstant": "0",
+      "meaning": "the owner sets these; the L2 reads them through deposits into L1Block"
+    },
+    "l2FinalizedBlock": {
+      "baseFeePerGasWei": "251",
+      "gasUsed": "46230",
+      "gasLimit": "60000000",
+      "transactions": 1,
+      "meaning": "one block; the chain is quiet when gasUsed is the deposit transaction alone"
+    },
+    "l1FinalizedBlock": {
+      "baseFeePerGasWei": "68155264"
+    }
+  },
+  "roles": [
+    {
+      "role": "owner",
+      "address": "0xF8D8846e505E5478C60B57182D39f61b066cA8E2",
+      "l1BalanceWei": "735176657956487",
+      "l1TransactionsSent": 5,
+      "l2BalanceWei": "0"
+    },
+    {
+      "role": "deployer",
+      "address": "0xA562e36379c94880224D8005D003033e815FBe81",
+      "l1BalanceWei": "7589246707181710",
+      "l1TransactionsSent": 7,
+      "l2BalanceWei": "1999995879950667"
+    },
+    {
+      "role": "batcher",
+      "address": "0xaEBc426e48370992437956C3EFbA4A8572397968",
+      "l1BalanceWei": "39860254329739237",
+      "l1TransactionsSent": 9271,
+      "l2BalanceWei": "0"
+    },
+    {
+      "role": "proposer",
+      "address": "0x7c2b388303cEBAE84aD3448057e074f2b2A65bbB",
+      "l1BalanceWei": "307234103225164640",
+      "l1TransactionsSent": 23,
+      "l2BalanceWei": "0"
+    },
+    {
+      "role": "challenger",
+      "address": "0xc666b76dAa39016bf4eeAa213deB58E612a92Dc7",
+      "l1BalanceWei": "93488801185948835",
+      "l1TransactionsSent": 66,
+      "l2BalanceWei": "0"
+    }
+  ],
+  "disputeGames": {
+    "factory": "0x4aa400aa71f9658dc010dcc9cd7229bd4467536e",
+    "portal": "0x54ee6b884b1f7b0ef2ae3bb4805ab3dc6667aabb",
+    "respectedGameType": "1",
+    "gameCount": "23",
+    "initBondOfRespectedTypeWei": "80000000000000000",
+    "inProgress": 4,
+    "defenderWins": 19,
+    "challengerWins": 0,
+    "bondsInFlightWei": "320000000000000000",
+    "proposerCreditUnclaimedWei": "560000000000000000",
+    "gamesRead": "all",
+    "games": [
+      {
+        "index": 0,
+        "gameType": 1,
+        "createdAt": "2026-11-18T18:29:59Z",
+        "proxy": "0xaed62d9112099cb03a3062d27afea1877343c12f",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 1,
+        "gameType": 1,
+        "createdAt": "2026-11-19T18:30:47Z",
+        "proxy": "0x129f40714bfd114fd32beb398bc065c751847a93",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 2,
+        "gameType": 1,
+        "createdAt": "2026-11-20T18:31:47Z",
+        "proxy": "0x2f5bb350f96671c3e28c6557112e01fe892074dd",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 3,
+        "gameType": 1,
+        "createdAt": "2026-11-21T18:32:47Z",
+        "proxy": "0x12eb9d3c91e3e073a6c1507c5199b2be557ad253",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 4,
+        "gameType": 1,
+        "createdAt": "2026-11-22T18:33:47Z",
+        "proxy": "0xcdb2b6b8403bbcb7ced87b3be8d7d31bff8ef600",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 5,
+        "gameType": 1,
+        "createdAt": "2026-11-23T18:34:47Z",
+        "proxy": "0xaa4eb07c020ce37a12def19ed20acc0759724ff7",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 6,
+        "gameType": 1,
+        "createdAt": "2026-11-24T18:35:47Z",
+        "proxy": "0x55c9ae8f9f1bcb7d9c36ce1c6ad8891fe5425ee4",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 7,
+        "gameType": 1,
+        "createdAt": "2026-11-25T18:37:23Z",
+        "proxy": "0x5bcb4209c4120b5994dcc6a2b47410749bc72abc",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 8,
+        "gameType": 8,
+        "createdAt": "2026-11-25T19:13:11Z",
+        "proxy": "0x476361480aae4ca15e5468c86e03c2351e379965",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 9,
+        "gameType": 1,
+        "createdAt": "2026-11-26T18:38:47Z",
+        "proxy": "0x8473e9ceb647450de55630ebd4643dfa2ff4751e",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 10,
+        "gameType": 1,
+        "createdAt": "2026-11-27T18:39:47Z",
+        "proxy": "0xfa56912c66ef17dfbe6de5de0acf16edfa7bdef0",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 11,
+        "gameType": 1,
+        "createdAt": "2026-11-28T18:40:47Z",
+        "proxy": "0xd95fa1cc92f3a6512f850f56de6070147f6a6b4f",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 12,
+        "gameType": 1,
+        "createdAt": "2026-11-29T18:41:47Z",
+        "proxy": "0xff46b5d7149da906bb8ce5fa8882a068c3906702",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "80000000000000000",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 13,
+        "gameType": 1,
+        "createdAt": "2026-11-30T18:42:47Z",
+        "proxy": "0xe4814361be3c8ba1a19ccb1f3e5b08f4ad401a65",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "80000000000000000",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 14,
+        "gameType": 1,
+        "createdAt": "2026-12-01T18:43:59Z",
+        "proxy": "0xa45e42d4c5beae5d54bb75e32fba33e9d92109b8",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "80000000000000000",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 15,
+        "gameType": 1,
+        "createdAt": "2026-12-02T18:44:47Z",
+        "proxy": "0x3de1084893f4124669511230148fa1c6ea8961ef",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "80000000000000000",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 16,
+        "gameType": 1,
+        "createdAt": "2026-12-03T18:45:35Z",
+        "proxy": "0xcbc80daa8453ac1c8f09a917a16f89550b7bc8b1",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "80000000000000000",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 17,
+        "gameType": 1,
+        "createdAt": "2026-12-04T18:46:35Z",
+        "proxy": "0xd5f2b9b5e63edb6a06da6a91d47f6436b4040ba9",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "80000000000000000",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 18,
+        "gameType": 1,
+        "createdAt": "2026-12-05T18:47:35Z",
+        "proxy": "0x21571cbe9f0739a814532998cc9766a2ca3e533a",
+        "status": "DEFENDER_WINS",
+        "proposerCreditWei": "80000000000000000",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 19,
+        "gameType": 1,
+        "createdAt": "2026-12-06T18:48:35Z",
+        "proxy": "0xb02e1e7cc9d60affc22c46f4f8fc928b9eb47410",
+        "status": "IN_PROGRESS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 20,
+        "gameType": 1,
+        "createdAt": "2026-12-07T18:49:23Z",
+        "proxy": "0xec666938cd9a7a559b2cddd42c97b2f9a450294c",
+        "status": "IN_PROGRESS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 21,
+        "gameType": 1,
+        "createdAt": "2026-12-08T18:50:23Z",
+        "proxy": "0x1d15d60ac672cd6792f2e0805456770cc54ecec3",
+        "status": "IN_PROGRESS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      },
+      {
+        "index": 22,
+        "gameType": 1,
+        "createdAt": "2026-12-09T18:51:23Z",
+        "proxy": "0xe53119a0589e2999c05d1c2208d515c7f5e5f93d",
+        "status": "IN_PROGRESS",
+        "proposerCreditWei": "0",
+        "initBondWei": "80000000000000000"
+      }
+    ],
+    "meaning": "a game creation locks the proposer`s bond; when the game resolves for the defender the bond returns as credit, claimable after the DelayedWETH delay; bonds in flight are capital, not cost; a credit is money on its way back"
+  },
+  "funding": {
+    "present": true,
+    "file": "chain/mainnet/funding.json",
+    "sha256": "f2927e7011f0065a208d283491ff6f13d29924bc4a8dedfa66c376a782277bbe",
+    "complete": true,
+    "transfers": [
+      {
+        "role": "batcher",
+        "tx": "0xe08f07b0d7d11bd073bff699b69af081941baede2eda2bc8a347a6c30f149213",
+        "from": "0xa562e36379c94880224d8005d003033e815fbe81",
+        "to": "0xaebc426e48370992437956c3efba4a8572397968",
+        "valueWei": "100000000000000000",
+        "block": 26443644,
+        "outcome": "succeeded (inferred: no receipt served; a mined plain transfer, no input, to an account with no code at the pinned block)",
+        "note": "0.1 ETH from the deployer, 2026-11-18 18:08Z, block 26443644 (make fund-roles)",
+        "valid": true
+      },
+      {
+        "role": "batcher",
+        "tx": "0x25edc150385409979adffb1f2a9a095666a8af3e66b21be9ae15c0e250792718",
+        "from": "0xf8d8846e505e5478c60b57182d39f61b066ca8e2",
+        "to": "0xaebc426e48370992437956c3efba4a8572397968",
+        "valueWei": "200500000000000000",
+        "block": 26447565,
+        "outcome": "succeeded (inferred: no receipt served; a mined plain transfer, no input, to an account with no code at the pinned block)",
+        "note": "0.2005 ETH from the owner 0xF8D8...A8E2, 2026-11-19 07:15Z, block 26447565",
+        "valid": true
+      },
+      {
+        "role": "batcher",
+        "tx": "0x9e61d5c527466bb4893a90de5ceca36cdc8e9bed06f9335c9b3a989ed962e4a1",
+        "from": "0x3e459292fb20099fcbbafd8f4f96d5877e76cbdf",
+        "to": "0xaebc426e48370992437956c3efba4a8572397968",
+        "valueWei": "11996686391153",
+        "block": 26464638,
+        "outcome": "succeeded (inferred: no receipt served; a mined plain transfer, no input, to an account with no code at the pinned block)",
+        "note": "0.000011996686391153 ETH from 0x3e45...CBDF, an unknown address, 2026-11-21, block 26464638: unsolicited dust, counted because it is an inflow",
+        "valid": true
+      },
+      {
+        "role": "batcher",
+        "tx": "0x9f9335dcfe1fcc28961ace3a0e05f99e60c9d19c6516c8a730143f2fb18d82f3",
+        "from": "0xa562e36379c94880224d8005d003033e815fbe81",
+        "to": "0xaebc426e48370992437956c3efba4a8572397968",
+        "valueWei": "20000000000000000",
+        "block": 26558580,
+        "outcome": "succeeded (receipt status 1)",
+        "note": "0.02 ETH from the deployer, 2026-12-04 18:27Z, block 26558580",
+        "valid": true
+      },
+      {
+        "role": "batcher",
+        "tx": "0xc15a8b0509b64080a59319941b7952fc4af7de86f888f88ec8da38f0ae04fc68",
+        "from": "0x037741ef196087b26abfb173b64d05df23fadc72",
+        "to": "0xaebc426e48370992437956c3efba4a8572397968",
+        "valueWei": "20000000000000000",
+        "block": 26558664,
+        "outcome": "succeeded (receipt status 1)",
+        "note": "0.02 ETH from 0x0377...DC72, 2026-12-04 18:44Z, block 26558664 (recorded as an owner top-up)",
+        "valid": true
+      },
+      {
+        "role": "batcher",
+        "tx": "0xfa0fa4683703a9336d71ebae7f1d6f2a0b833971dffca36af9143478d293be99",
+        "from": "0xb772fd70ea293335e5095597083e7da79e22ada7",
+        "to": "0xaebc426e48370992437956c3efba4a8572397968",
+        "valueWei": "50000000000000000",
+        "block": 26559157,
+        "outcome": "succeeded (receipt status 1)",
+        "note": "0.05 ETH from 0xb772...ADa7, 2026-12-04 20:23Z, block 26559157 (recorded as an owner top-up)",
+        "valid": true
+      },
+      {
+        "role": "batcher",
+        "tx": "0x43327d1c0ed160c4aec747c995d2903c65aebf4984f724e0853e1e07089f1568",
+        "from": "0x63c3abb7bb7d58cfb890be1afd856c215543bc48",
+        "to": "0xaebc426e48370992437956c3efba4a8572397968",
+        "valueWei": "8176091893384",
+        "block": 26596114,
+        "outcome": "succeeded (receipt status 1)",
+        "note": "0.000008176091893384 ETH from 0x63C3...bC48, an unknown address, 2026-12-10 00:08Z, block 26596114: unsolicited dust, counted because it is an inflow",
+        "valid": true
+      },
+      {
+        "role": "proposer",
+        "tx": "0xcd4ce8e0d41ab0d4640f6d81d8b65c42983227eba1e3b98042ceb58fc47b6576",
+        "from": "0xa562e36379c94880224d8005d003033e815fbe81",
+        "to": "0x7c2b388303cebae84ad3448057e074f2b2a65bbb",
+        "valueWei": "150000000000000000",
+        "block": 26443646,
+        "outcome": "succeeded (inferred: no receipt served; a mined plain transfer, no input, to an account with no code at the pinned block)",
+        "note": "0.15 ETH from the deployer, 2026-11-18 18:08Z, block 26443646 (make fund-roles)",
+        "valid": true
+      },
+      {
+        "role": "proposer",
+        "tx": "0x177d1a84ff6c112838551c1a6c77ddca41351310e208994df501b4635ee70633",
+        "from": "0xf8d8846e505e5478c60b57182d39f61b066ca8e2",
+        "to": "0x7c2b388303cebae84ad3448057e074f2b2a65bbb",
+        "valueWei": "1050500000000000000",
+        "block": 26447573,
+        "outcome": "succeeded (inferred: no receipt served; a mined plain transfer, no input, to an account with no code at the pinned block)",
+        "note": "1.0505 ETH from the owner 0xF8D8...A8E2, 2026-11-19 07:16Z, block 26447573 (the top-up to 1.2 ETH)",
+        "valid": true
+      },
+      {
+        "role": "challenger",
+        "tx": "0xab49e549c0bdf485efe96888032dfed54b1361667d090fc1d1b6a88cba7807f5",
+        "from": "0xf8d8846e505e5478c60b57182d39f61b066ca8e2",
+        "to": "0xc666b76daa39016bf4eeaa213deb58e612a92dc7",
+        "valueWei": "100500000000000000",
+        "block": 26447584,
+        "outcome": "succeeded (inferred: no receipt served; a mined plain transfer, no input, to an account with no code at the pinned block)",
+        "note": "0.1005 ETH from the owner 0xF8D8...A8E2, 2026-11-19 07:18Z, block 26447584 (its only funding)",
+        "valid": true
+      }
+    ]
+  },
+  "spend": {
+    "batcher": {
+      "fundingWei": "390520172778284537",
+      "l1BalanceWei": "39860254329739237",
+      "heldAsBondsAndCreditWei": "0",
+      "spentWei": "350659918448545300",
+      "basis": "funding - balance - bonds and credit held, at the pinned L1 block; exact when the ledger lists every transfer to this role"
+    },
+    "proposer": {
+      "fundingWei": "1200500000000000000",
+      "l1BalanceWei": "307234103225164640",
+      "heldAsBondsAndCreditWei": "880000000000000000",
+      "spentWei": "13265896774835360",
+      "basis": "funding - balance - bonds and credit held, at the pinned L1 block; exact when the ledger lists every transfer to this role"
+    },
+    "challenger": {
+      "fundingWei": "100500000000000000",
+      "l1BalanceWei": "93488801185948835",
+      "heldAsBondsAndCreditWei": "0",
+      "spentWei": "7011198814051165",
+      "basis": "funding - balance - bonds and credit held, at the pinned L1 block; exact when the ledger lists every transfer to this role"
+    }
+  },
+  "reconciliation": {
+    "l1DataFeeCollectedWei": "8302733460761",
+    "batcherL1SpendWei": "350659918448545300",
+    "batcherL1Transactions": 9271,
+    "batcherAverageWeiPerTransaction": "37823311233798",
+    "coverage": "0 percent",
+    "meaning": "what L2 users paid for L1 data (the L1FeeVault) against what the batcher paid on L1 to publish it; the sequencer and base fee vaults are the chain`s own fee revenue, the bonds are capital, and no figure here is income until it is withdrawn and received"
+  },
+  "pendingAudit": [],
+  "rules": [
+    "read-only: nothing sent, no recipient, permission or parameter changed, no key file opened",
+    "a balance is not income: a vault`s balance is what it holds, its totalProcessed what was paid out, and nothing is income until withdrawn and received",
+    "a figure that could not be read is listed under pendingAudit and is never taken as zero",
+    "bonds in flight and unclaimed credit are capital on its way back, not cost; the batcher`s ETH is spent",
+    "the figures are those of the pinned blocks; a later run reads later blocks and is a new record"
+  ]
+}

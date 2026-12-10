@@ -106,7 +106,8 @@ ecall() {
   [ -n "$r" ] && [ "$r" != "0x" ] && echo "$r"
 }
 # num <op> <values...>: exact integer arithmetic on hex (0x...) or decimal strings - dec, add, sub (first minus the rest),
-# ge (1 when the first is at least the second), pct (first as a percentage of the second, floored; -1 on a zero divisor).
+# ge (1 when the first is at least the second), pct (first as a percentage of the second, to four significant figures,
+# so that a small share is not floored to 0; -1 on a zero divisor).
 # jq's numbers are doubles and lose wei above 2^53; every wei figure here goes through this instead
 num() {
   python3 -c '
@@ -115,8 +116,14 @@ def n(s):
     s = s.strip()
     return int(s, 16) if s.startswith("0x") else int(s or "0")
 op, a = sys.argv[1], [n(x) for x in sys.argv[2:]]
+from decimal import Decimal, getcontext
+getcontext().prec = 40
+def pct(x, y):
+    if not y: return -1
+    q = Decimal(x) * 100 / Decimal(y)
+    return "0" if q == 0 else format(q.quantize(Decimal(1).scaleb(q.adjusted() - 3)).normalize(), "f")
 print({"dec": lambda: a[0], "add": lambda: sum(a), "sub": lambda: a[0] - sum(a[1:]), "ge": lambda: int(a[0] >= a[1]),
-       "pct": lambda: (a[0] * 100 // a[1] if a[1] else -1)}[op]())' "$@"
+       "pct": lambda: pct(a[0], a[1])}[op]())' "$@"
 }
 word_n() { printf '%d' "0x$(printf '%s' "$1" | cut -c$((3 + 64 * $2))-$((2 + 64 * ($2 + 1))))"; }   # fits 64 bits
 word_dec() { num dec "0x$(printf '%s' "$1" | cut -c$((3 + 64 * $2))-$((2 + 64 * ($2 + 1))))"; }   # a wei amount, exact, as a decimal string
